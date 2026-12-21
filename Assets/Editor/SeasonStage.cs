@@ -98,7 +98,7 @@ public static class SeasonStage
         EditorUtility.SetDirty(paint);
         var pool=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Tarn.mat");
         if(!pool){
-            pool=new Material(paint);
+            pool=new Material(Shader.Find("Season/Tarn"));
             AssetDatabase.CreateAsset(pool,Dir+"Tarn.mat");
         }
         pool.renderQueue=2980;
@@ -171,7 +171,8 @@ public static class SeasonStage
         var temp=new Material(clock.seasonalMeshes[0].sharedMaterial);
         if(!temp.GetTexture("_Shade") && File.Exists(Dir+"Sunlight.png"))
             throw new Exception("Missing baked sunlight");
-        var lake=new Material(temp){renderQueue=2980};
+        var lake=new Material(GameObject.Find("Tarn").GetComponent<Renderer>().sharedMaterial);
+        if(lake.renderQueue!=2980 || !lake.HasProperty("_Ripple11"))throw new Exception("Water material");
         long triangles=0;
         foreach(var r in clock.seasonalMeshes){
             r.sharedMaterial=r.name=="Tarn"?lake:temp;
@@ -206,12 +207,19 @@ public static class SeasonStage
             clock.hand.localRotation=Quaternion.Euler(-25,0,0)*Quaternion.Euler(0,90*i,0);
             Shot(Marks[i],new V(-6.65f,1.6f,2.42f),new V(1.26f,3.11f,16.71f),64);
             Shot(Marks[i]+"Walk",new V(.62f,1.49f,2.23f),new V(.5f,3.52f,16.8f),69);
+            if(i==0){
+                lake.SetVector("_Ripple0",new Vector4(-5.82f,7.05f,0,1));
+                lake.SetVector("_Ripple1",new Vector4(-5.38f,7.4f,.41f,.76f));
+                lake.SetFloat("_RippleTime",.9f);
+                Shot("Ripples",new V(-5.92f,1.3f,5.38f),new V(-5.58f,-.17f,7.64f),66);
+                lake.SetFloat("_RippleTime",4f);
+            }
             if(i==2)Shot("AutumnHall",new V(0,1.68f,-6.12f),new V(0,3.51f,6),69);
             if(i==1)Shot("Starlight",new V(4.32f,1.28f,4.7f),new V(-3.38f,5.21f,15.74f),77);
         }
         cam.targetTexture=null;
         rt.Release();
-        if(ShaderUtil.ShaderHasError(temp.shader))throw new Exception("Shader error");
+        if(ShaderUtil.ShaderHasError(temp.shader)||ShaderUtil.ShaderHasError(lake.shader))throw new Exception("Shader error");
         Debug.Log("SEASON PREVIEW PASS");
     }
 }

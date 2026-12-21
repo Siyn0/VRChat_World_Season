@@ -18,6 +18,19 @@ internal sealed partial class Vale
         h-=.63f*Clamp01(1.2f-basin);
         return Lerp(-.093f,h,verge);
     }
+    void Pools()
+    {
+        const int cols=136,rows=200;
+        foreach(int bank in new[]{-1,1}){
+            for(int j=0;j<=rows;j++)for(int i=0;i<=cols;i++){
+                float x=bank*5.7f+(i-cols/2)*.06f,z=8.45f+(j-rows/2)*.06f;
+                float depth=-.17f-Height(x,z);
+                int id=Vertex(new V(x,-.17f,z),Y,Water,1,depth);
+                if(i==0||j==0)continue;
+                Tri(id-cols-2,id-1,id);Tri(id-cols-2,id,id-cols-1);
+            }
+        }
+    }
     V Base(float x,float z)=>new V(x,Height(x,z),z);
     void Boulder(V p,V size,int n,float sharp=1)
     {
@@ -88,14 +101,33 @@ internal sealed partial class Vale
             Brick(new V(0,.11f+j*.167f,23.21f+j*.53f),5.7f-.24f*j,.31f,1.19f,Block,.79f);
         foreach(int side in new[]{-1,1})Column(new V(2.85f*side,0,25),3.81f,.42f,false);
         Arch(new V(0,3.81f,25),X,4.9f,3.72f,.68f,.92f);
+    }
+    // Decorative pads belong with the plants, outside the bank's walkable mesh.
+    void Pads()
+    {
         for(int i=0;i<66;i++){
             float x=R(3.6f,8.5f)*(i%2==0?1:-1),z=R(4.16f,12);
             if(Height(x,z)>-.21f)continue;
             for(int j=0;j<4;j++){
-                V p=new V(x,-.163f+R(.001f,.006f),z)+Rad()*R(.01f,.35f);
-                float r=R(.037f,.132f);
-                for(int m=0;m<14;m++)F(p,p+Ring(m*Tau/15)*r,p+Ring((m+1)*Tau/15)*r,Grass,R(.68f,.85f),.5f);
+                V p=new V(x,-.159f+R(0,.004f),z)+Rad()*R(.01f,.35f);
+                if(Height(p.x,p.z)<-.2f)WaterLily(p,R(.048f,.137f));
             }
+        }
+    }
+    void WaterLily(V p,float r)
+    {
+        float seed=R(),tone=R(.8f,1.13f);
+        int center=Vertex(p,Y,Pad,tone,seed);
+        colors[center]=new Color32(colors[center].r,128,128,255);
+        // Leave a slit on one side of the leaf. Curl the rim just above the water.
+        for(int i=0;i<=48;i++){
+            float a=.115f+(Tau-.23f)*i/48;
+            float edge=1+.04f*Sin(7*a+seed*17)+.018f*Cos(17*a);
+            V d=Ring(a+seed*Tau);
+            float lift=.055f+.032f*Cos(5*a+seed*11);
+            int v=Vertex(p+r*(edge*d+lift*Y),Y-d*lift,Pad,tone,seed);
+            colors[v]=new Color32(colors[v].r,(byte)(128+127*Sin(a)),(byte)(128+127*Cos(a)),255);
+            if(i>0)Tri(center,v-1,v);
         }
     }
     void Twig(V p,V dir,float len,float r,int order,int max)
@@ -224,6 +256,7 @@ internal sealed partial class Vale
             V d=Rad()*R(.017f,.083f),v=V.Cross(Y,d)*.45f;
             Q(p-d,p+v,p+d,p-v,Leaf,R(.49f,.87f),R());
         }
+        Pads();
     }
     void Motes()
     {

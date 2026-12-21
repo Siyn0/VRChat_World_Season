@@ -89,7 +89,6 @@ Shader "Season/Courtyard"
             o.local=v.color.gb;
             if(mirror>0){
                 p.y=-.34-p.y;
-                p.xz+=.028*sin(p.xz*26+t*1.7+p.y*33);
             }
             o.pos=mul(UNITY_MATRIX_VP,float4(p,1));
             return o;
@@ -138,7 +137,7 @@ Shader "Season/Courtyard"
             float seed=i.data.y;
             bool reflected=i.data.w>.5;
             if(reflected && ((k>=24 && k!=29) || k<10 || p.y<-.164))discard;
-            if(k==14 && p.y<-.166)discard;
+            if(k==14 && p.y<-.17 && abs(abs(p.x)-5.7)<4.08 && abs(p.z-8.45)<6)discard;
             float2 local=i.local;
             float x=abs(local.x*2-1);
             if(k==19){
@@ -170,16 +169,6 @@ Shader "Season/Courtyard"
             // The lower hemisphere supplies open water's sky reflection. A second
             // mirrored skydome would overlap the upper hemisphere at grazing angles.
             if(k==25)return half4(GammaToLinearSpace(skyColor(float3(-view.x,abs(view.y),-view.z))),1);
-            if(k==24){
-                float2 uv=p.xz;
-                float2 w=tex2D(_CliffN,uv*.098+float2(.007,.014)*_Time.y).xy
-                    +tex2D(_StoneN,uv*.42-_Time.y*.023).yx-1;
-                float spark=pow(saturate(.81+dot(w,float2(.31,.29))),18);
-                float fresnel=pow(1-saturate(view.y),3);
-                float3 base=year(float3(.091,.154,.151),float3(.043,.086,.181),float3(.19,.193,.123),float3(.194,.285,.34));
-                base+=spark*.31+haze*(.073+.29*fresnel+.075*sin(uv.y*87+w.x*34));
-                return half4(GammaToLinearSpace(base),.65-.53*fresnel);
-            }
             float3 n=normalize(i.n+1e-6);
             if(dot(n,view)<0)n=-n;
             float3 a=abs(n);
@@ -233,6 +222,14 @@ Shader "Season/Courtyard"
                 if(k==17)tint=(.37+gray)*float3(.484,.039,.046);
             }
             if(k==18)tint=leaves*(.83+.13*local.y+.17*exp(-x*54));
+            if(k==30){
+                float2 q=local*2-1;
+                float r=length(q);
+                float vein=abs(frac(atan2(q.x,q.y)*2.865+.09*sin(8*r+seed))-.5)*r;
+                float rim=smoothstep(.84,.99,r);
+                tint=year(float3(.27,.36,.18),float3(.25,.42,.27),float3(.52,.393,.127),float3(.26,.315,.32));
+                tint*=.77+.33*r+.24*(1-smoothstep(.001,.026,vein))+.17*rim+.12*noise(q*11);
+            }
             if(k==28)tint=float3(.88,.747,.498);
             if(k==19)tint=float3(.14,.187,.159)*(.7+seed*.55);
             if(k==20)tint=year(float3(.456,.417,.273),float3(.24,.359,.185),float3(.938,.639,.164),float3(.53,.57,.583))*(.7+.49*seed);

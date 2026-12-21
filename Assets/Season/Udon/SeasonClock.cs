@@ -42,13 +42,28 @@ public class SeasonClock : UdonSharpBehaviour
     private Quaternion clapperRest;
     private bool lastPause;
 
+    // Each client observes feet locally. No network event per step.
+    private Material pool;
+    private VRCPlayerApi[] visitors;
+    private int[] wading;
+    private Vector3[] lastStep;
+    private float[] lastSplash;
+    private float sampleAt;
+    private int rippleSlot;
+    private float rippleEnd;
+
     private void Start()
     {
         tilt = hand.localRotation;
         rest = new Vector3[4];
         for (int i = 0; i < 4; i++) rest[i] = seals[i].localPosition;
         paints = new Material[seasonalMeshes.Length];
-        for (int i = 0; i < paints.Length; i++) paints[i] = seasonalMeshes[i].material;
+        for (int i = 0; i < paints.Length; i++)
+        {
+            paints[i] = seasonalMeshes[i].material;
+            if (paints[i].HasProperty("_RippleTime")) pool = paints[i];
+        }
+        AllocateVisitors(16);
         paperRest = paper.localRotation;
         clapperRest = clapper.localRotation;
         ready = true;
@@ -135,9 +150,61 @@ public class SeasonClock : UdonSharpBehaviour
             gears[i].localRotation = tilt * Quaternion.Euler(0f, degrees * (i % 2 == 0 ? 3f : -7f / 3f), 0f);
     }
 
+    private void AllocateVisitors(int capacity)
+    {
+        visitors = new VRCPlayerApi[capacity];
+        wading = new int[capacity];
+        lastStep = new Vector3[capacity];
+        lastSplash = new float[capacity];
+    }
+
+    private void SamplePools(float now)
+    {
+        int count = VRCPlayerApi.GetPlayerCount();
+        if (count > visitors.Length) AllocateVisitors(count + 8);
+        visitors = VRCPlayerApi.GetPlayers(visitors);
+        for (int i = 0; i < count; i++)
+        {
+            VRCPlayerApi visitor = visitors[i];
+            if (!Utilities.IsValid(visitor)) continue;
+            Vector3 p = visitor.GetPosition();
+            float x = Mathf.Abs(p.x);
+            // A few centimetres of tolerance at the -0.17 m waterline for foot offsets.
+            if (p.y > -.135f || p.y < -.5f || x < 1.94f || x > 9.9f || p.z < 2.4f || p.z > 14.5f)
+            {
+                wading[i] = 0;
+                continue;
+            }
+            int id = visitor.playerId + 1;
+            bool entering = wading[i] != id;
+            bool moving = (p - lastStep[i]).sqrMagnitude >= .09f;
+            if (!entering && now - lastSplash[i] < (moving ? .29f : 1.6f)) continue;
+            wading[i] = id;
+            lastStep[i] = p;
+            lastSplash[i] = now;
+            float strength = entering ? 1f : (moving ? .76f : .23f);
+            pool.SetVector("_Ripple" + rippleSlot, new Vector4(p.x, p.z, now, strength));
+            rippleSlot = (rippleSlot + 1) % 12;
+            rippleEnd = now + 2.4f;
+        }
+    }
+
     private void Update()
     {
         float now = Time.time;
+        if (pool != null)
+        {
+            if (now >= sampleAt)
+            {
+                sampleAt = now + .10f;
+                SamplePools(now);
+            }
+            if (rippleEnd > 0f)
+            {
+                pool.SetFloat("_RippleTime", now);
+                if (now >= rippleEnd) rippleEnd = 0f;
+            }
+        }
         if (now >= nextCheck)
         {
             nextCheck = now + .5f;

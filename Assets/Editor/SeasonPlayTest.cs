@@ -16,6 +16,7 @@ public static class SeasonPlayTest
     static UdonBehaviour clock;
     static UdonBehaviour[] buttons=new UdonBehaviour[6];
     static Renderer orchard;
+    static Material pool;
     static AudioSource music;
     static Transform hand;
     static Quaternion rest;
@@ -55,6 +56,7 @@ public static class SeasonPlayTest
                 clock=GameObject.Find("Season Clock").GetComponent<UdonBehaviour>();
                 for(int i=0;i<6;i++)buttons[i]=GameObject.Find("Switch "+i).GetComponent<UdonBehaviour>();
                 orchard=GameObject.Find("Orchard").GetComponent<Renderer>();
+                pool=GameObject.Find("Tarn").GetComponent<Renderer>().sharedMaterial;
                 music=GameObject.Find("FourSeasons").GetComponent<AudioSource>();
                 hand=GameObject.Find("Hand").transform;
                 rest=hand.localRotation;
@@ -88,13 +90,36 @@ public static class SeasonPlayTest
                 until=Time.time+1.6f;
             }else if(step==7){
                 Expect(Vector3.Distance(new Vector3(.7f,0,7),player.GetPosition())<.23f,"causeway");
+                Expect(pool.GetVector("_Ripple0").w==0,"dry causeway");
                 player.TeleportTo(new Vector3(-5.7f,.34f,8),Quaternion.identity);
                 until=Time.time+1.6f;
             }else if(step==8){
-                Expect(Vector3.Distance(new Vector3(-5.7f,-.33f,8),player.GetPosition())<.23f,"wading");
-                player.TeleportTo(new Vector3(12,-6,0),Quaternion.identity);
+                Expect(Vector3.Distance(new Vector3(-5.7f,-.33f,8),player.GetPosition())<.075f,"wading "+player.GetPosition());
+                var first=pool.GetVector("_Ripple0");
+                Expect(Mathf.Abs(first.x+5.7f)<.1f && Mathf.Abs(first.y-8)<.1f && first.w==1,"entry ripple "+first);
+                player.TeleportTo(new Vector3(-5.08f,-.3f,8),Quaternion.identity);
+                until=Time.time+1;
+            }else if(step==9){
+                bool wake=false;
+                for(int i=1;i<12;i++){
+                    Vector4 ring=pool.GetVector("_Ripple"+i);
+                    if(Mathf.Abs(ring.x+5.08f)<.1f && Mathf.Abs(ring.w-.76f)<.01f)wake=true;
+                }
+                Expect(wake,"moving wake");
                 until=Time.time+2;
+            }else if(step==10){
+                bool idle=false;
+                for(int i=1;i<12;i++){
+                    if(Mathf.Abs(pool.GetVector("_Ripple"+i).w-.23f)<.01f)idle=true;
+                }
+                Expect(idle,"gentle idle ripple");
+                player.TeleportTo(new Vector3(12,-6,0),Quaternion.identity);
+                until=Time.time+3;
             }else{
+                for(int i=0;i<12;i++){
+                    var hit=pool.GetVector("_Ripple"+i);
+                    if(hit.w>0 && pool.GetFloat("_RippleTime")-hit.z<2.399f)throw new Exception("Ripple after leaving pool");
+                }
                 Expect(Vector3.Distance(spawn,player.GetPosition())<.35f,"respawn");
                 Debug.Log("SEASON SIM PASS");
                 SessionState.EraseFloat(Key);

@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using static UnityEngine.Mathf;
 using V = UnityEngine.Vector3;
 
-[ScriptedImporter(6, "grove")]
+[ScriptedImporter(8, "grove")]
 public class CourtyardMesh : ScriptedImporter
 {
     public override void OnImportAsset(AssetImportContext ctx)
@@ -32,7 +32,7 @@ internal sealed partial class Vale
     static readonly V X=V.right,Y=V.up,Z=V.forward;
     const float Tau=PI*2;
     const int Block=10,Wall=11,Rock=12,Bark=13,Dirt=14,Gold=15,Wood=16,Cloth=17,
-        Leaf=18,Pine=19,Grass=20,Flower=21,Fire=22,Air=23,Water=24,Sky=25,Glass=26,Light=27,Paver=29;
+        Leaf=18,Pine=19,Grass=20,Flower=21,Fire=22,Air=23,Water=24,Sky=25,Glass=26,Light=27,Paver=29,Pad=30;
     public Vale(int seed){ random=new System.Random(seed); }
     float R(float lo=0,float hi=1)=>lo+(hi-lo)*(float)random.NextDouble();
     V Ring(float a)=>X*Sin(a)+Z*Cos(a);
@@ -123,7 +123,7 @@ internal sealed partial class Vale
             case "Mountains": Vista();break;
             case "Understory": Meadow();break;
             case "Reliquary": Interior();break;
-            case "Tarn": Q(new V(-43,-.17f,-1),new V(-43,-.17f,55),new V(43,-.17f,55),new V(43,-.17f,-1),Water);break;
+            case "Tarn": Pools();break;
             default: throw new InvalidDataException(part);
         }
         var mesh=new Mesh{name=part,indexFormat=IndexFormat.UInt32};
