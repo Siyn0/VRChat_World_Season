@@ -1,0 +1,3141 @@
+{
+  "format": "arachne-part-scene-v2",
+  "name": "Season - Celadon Furin",
+  "revision": 1,
+  "parts": [
+    {
+      "name": "Suspension",
+      "shape": "cylinder",
+      "position": [
+        0.0,
+        -0.022,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.0026,
+        0.044,
+        0.0026
+      ],
+      "material": {
+        "name": "Silk",
+        "color": "#A7372D",
+        "metallic": 0.08,
+        "roughness": 0.52
+      }
+    },
+    {
+      "name": "Knot",
+      "shape": "sphere",
+      "position": [
+        0.0,
+        -0.04,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.007,
+        0.008,
+        0.007
+      ],
+      "material": {
+        "name": "Silk",
+        "color": "#A7372D",
+        "metallic": 0.08,
+        "roughness": 0.52
+      }
+    },
+    {
+      "name": "Eye",
+      "shape": "ring",
+      "radius": 0.007,
+      "position": [
+        0.0,
+        -0.05,
+        0.0
+      ],
+      "rotation": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.021,
+        0.0035,
+        0.021
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Lotus",
+      "shape": "sphere",
+      "position": [
+        0.0,
+        -0.062,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.015,
+        0.012,
+        0.015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Crown",
+      "shape": "cylinder",
+      "position": [
+        0.0,
+        -0.068,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.021,
+        0.004,
+        0.021
+      ],
+      "material": {
+        "name": "Midnight",
+        "color": "#123760",
+        "metallic": 0.04,
+        "roughness": 0.58
+      }
+    },
+    {
+      "name": "Finial",
+      "shape": "sphere",
+      "position": [
+        0.0,
+        -0.071,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.032,
+        0.007,
+        0.032
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Canopy",
+      "shape": "sphere",
+      "position": [
+        0.0,
+        -0.103,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.11,
+        0.065,
+        0.11
+      ],
+      "material": {
+        "name": "Celadon",
+        "color": "#289694",
+        "metallic": 0.12,
+        "roughness": 0.2
+      }
+    },
+    {
+      "name": "Bell",
+      "shape": "ring",
+      "radius": 0.0525,
+      "position": [
+        0.0,
+        -0.122,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.11,
+        0.038,
+        0.11
+      ],
+      "material": {
+        "name": "Celadon",
+        "color": "#289694",
+        "metallic": 0.12,
+        "roughness": 0.2
+      }
+    },
+    {
+      "name": "Shoulder",
+      "shape": "ring",
+      "radius": 0.0535,
+      "position": [
+        0.0,
+        -0.103,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.1115,
+        0.0025,
+        0.1115
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "FineLine",
+      "shape": "ring",
+      "radius": 0.054,
+      "position": [
+        0.0,
+        -0.107,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.111,
+        0.0009,
+        0.111
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Skirt",
+      "shape": "ring",
+      "radius": 0.054,
+      "position": [
+        0.0,
+        -0.138,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.111,
+        0.0012,
+        0.111
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Lip",
+      "shape": "ring",
+      "radius": 0.052,
+      "position": [
+        0.0,
+        -0.142,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.114,
+        0.004,
+        0.114
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "LipEnamel",
+      "shape": "ring",
+      "radius": 0.055,
+      "position": [
+        0.0,
+        -0.142,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.1145,
+        0.0013,
+        0.1145
+      ],
+      "material": {
+        "name": "Midnight",
+        "color": "#123760",
+        "metallic": 0.04,
+        "roughness": 0.58
+      }
+    },
+    {
+      "name": "StrikerCord",
+      "shape": "cylinder",
+      "position": [
+        0.0,
+        -0.145,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.03,
+        0.002
+      ],
+      "material": {
+        "name": "Silk",
+        "color": "#A7372D",
+        "metallic": 0.08,
+        "roughness": 0.52
+      }
+    },
+    {
+      "name": "Striker",
+      "shape": "sphere",
+      "position": [
+        0.0,
+        -0.155,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.022,
+        0.021,
+        0.022
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "StrikerBand",
+      "shape": "ring",
+      "radius": 0.009,
+      "position": [
+        0.0,
+        -0.155,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.0225,
+        0.0024,
+        0.0225
+      ],
+      "material": {
+        "name": "Midnight",
+        "color": "#123760",
+        "metallic": 0.04,
+        "roughness": 0.58
+      }
+    },
+    {
+      "name": "Vermilion",
+      "shape": "sphere",
+      "position": [
+        0.0,
+        -0.168,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.009,
+        0.009,
+        0.009
+      ],
+      "material": {
+        "name": "Silk",
+        "color": "#A7372D",
+        "metallic": 0.08,
+        "roughness": 0.52
+      }
+    },
+    {
+      "name": "PendantCord",
+      "shape": "cylinder",
+      "position": [
+        0.0,
+        -0.181,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.0019,
+        0.02,
+        0.0019
+      ],
+      "material": {
+        "name": "Silk",
+        "color": "#A7372D",
+        "metallic": 0.08,
+        "roughness": 0.52
+      }
+    },
+    {
+      "name": "Loop",
+      "shape": "ring",
+      "radius": 0.004,
+      "position": [
+        0.0,
+        -0.191,
+        0.0
+      ],
+      "rotation": [
+        90.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.012,
+        0.0025,
+        0.012
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Plum0Petal0",
+      "shape": "sphere",
+      "position": [
+        0.0,
+        -0.1159,
+        0.055
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum0Petal1",
+      "shape": "sphere",
+      "position": [
+        -0.00626336,
+        -0.12046049,
+        0.0546422
+      ],
+      "rotation": [
+        -6.22151585,
+        -2.01668961,
+        72.10961106
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum0Petal2",
+      "shape": "sphere",
+      "position": [
+        -0.00387617,
+        -0.12783951,
+        0.05486324
+      ],
+      "rotation": [
+        -2.37800538,
+        3.2685537,
+        143.9321428
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum0Petal3",
+      "shape": "sphere",
+      "position": [
+        0.00387617,
+        -0.12783951,
+        0.05486324
+      ],
+      "rotation": [
+        -2.37800538,
+        -3.2685537,
+        -143.9321428
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum0Petal4",
+      "shape": "sphere",
+      "position": [
+        0.00626336,
+        -0.12046049,
+        0.0546422
+      ],
+      "rotation": [
+        -6.22151585,
+        2.01668961,
+        -72.10961106
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum0Heart",
+      "shape": "sphere",
+      "position": [
+        0.0,
+        -0.1225,
+        0.0558
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "size": [
+        0.00576,
+        0.00576,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen0_0",
+      "shape": "sphere",
+      "position": [
+        0.01516005,
+        -0.126,
+        0.05286939
+      ],
+      "rotation": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen0_1",
+      "shape": "sphere",
+      "position": [
+        0.02104759,
+        -0.123,
+        0.05081337
+      ],
+      "rotation": [
+        0.0,
+        22.5,
+        0.0
+      ],
+      "size": [
+        0.004,
+        0.004,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen0_2",
+      "shape": "sphere",
+      "position": [
+        0.02666453,
+        -0.12,
+        0.04810408
+      ],
+      "rotation": [
+        0.0,
+        29.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Plum1Petal0",
+      "shape": "sphere",
+      "position": [
+        0.03783524,
+        -0.11894306,
+        0.0399186
+      ],
+      "rotation": [
+        19.93627252,
+        39.4607292,
+        29.71362165
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum1Petal1",
+      "shape": "sphere",
+      "position": [
+        0.03608445,
+        -0.12280207,
+        0.04150798
+      ],
+      "rotation": [
+        40.91408982,
+        -2.95063367,
+        93.39911446
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum1Petal2",
+      "shape": "sphere",
+      "position": [
+        0.03825019,
+        -0.12624362,
+        0.03952117
+      ],
+      "rotation": [
+        12.73151794,
+        -42.55070205,
+        161.52512547
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum1Petal3",
+      "shape": "sphere",
+      "position": [
+        0.04114144,
+        -0.12451162,
+        0.03650181
+      ],
+      "rotation": [
+        -43.8611584,
+        -23.00693902,
+        -112.13142901
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum1Petal4",
+      "shape": "sphere",
+      "position": [
+        0.04090491,
+        -0.11999963,
+        0.03676667
+      ],
+      "rotation": [
+        -40.23098327,
+        28.88225441,
+        -60.27622371
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum1Heart",
+      "shape": "sphere",
+      "position": [
+        0.03945656,
+        -0.1225,
+        0.03945656
+      ],
+      "rotation": [
+        0.0,
+        45.0,
+        0.0
+      ],
+      "size": [
+        0.00336,
+        0.00336,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen1_0",
+      "shape": "sphere",
+      "position": [
+        0.04810408,
+        -0.12,
+        0.02666453
+      ],
+      "rotation": [
+        0.0,
+        61.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen1_1",
+      "shape": "sphere",
+      "position": [
+        0.05081337,
+        -0.123,
+        0.02104759
+      ],
+      "rotation": [
+        0.0,
+        67.5,
+        0.0
+      ],
+      "size": [
+        0.004,
+        0.004,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen1_2",
+      "shape": "sphere",
+      "position": [
+        0.05286939,
+        -0.126,
+        0.01516005
+      ],
+      "rotation": [
+        0.0,
+        74.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Plum2Petal0",
+      "shape": "sphere",
+      "position": [
+        0.05480212,
+        -0.1178331,
+        0.00466131
+      ],
+      "rotation": [
+        83.14091322,
+        44.79422798,
+        85.15570015
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum2Petal1",
+      "shape": "sphere",
+      "position": [
+        0.05468592,
+        -0.12549634,
+        0.00586944
+      ],
+      "rotation": [
+        83.13128093,
+        -26.83341034,
+        93.11239978
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum2Petal2",
+      "shape": "sphere",
+      "position": [
+        0.05499031,
+        -0.12901874,
+        -0.00103241
+      ],
+      "rotation": [
+        -96.84356968,
+        -80.9364848,
+        -83.24108152
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum2Petal3",
+      "shape": "sphere",
+      "position": [
+        0.05461414,
+        -0.12353247,
+        -0.00650349
+      ],
+      "rotation": [
+        -96.87468835,
+        -8.93634084,
+        -88.92707769
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum2Petal4",
+      "shape": "sphere",
+      "position": [
+        0.0549184,
+        -0.11661936,
+        -0.00299486
+      ],
+      "rotation": [
+        -96.84948676,
+        62.83364328,
+        -96.09992811
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum2Heart",
+      "shape": "sphere",
+      "position": [
+        0.0558,
+        -0.1225,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "size": [
+        0.00576,
+        0.00576,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen2_0",
+      "shape": "sphere",
+      "position": [
+        0.05286939,
+        -0.126,
+        -0.01516005
+      ],
+      "rotation": [
+        0.0,
+        106.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen2_1",
+      "shape": "sphere",
+      "position": [
+        0.05081337,
+        -0.123,
+        -0.02104759
+      ],
+      "rotation": [
+        0.0,
+        112.5,
+        0.0
+      ],
+      "size": [
+        0.004,
+        0.004,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen2_2",
+      "shape": "sphere",
+      "position": [
+        0.04810408,
+        -0.12,
+        -0.02666453
+      ],
+      "rotation": [
+        0.0,
+        119.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Plum3Petal0",
+      "shape": "sphere",
+      "position": [
+        0.04132295,
+        -0.12102667,
+        -0.03629619
+      ],
+      "rotation": [
+        133.55298904,
+        16.70955061,
+        105.28844397
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum3Petal1",
+      "shape": "sphere",
+      "position": [
+        0.04061811,
+        -0.12542756,
+        -0.03708327
+      ],
+      "rotation": [
+        144.57367844,
+        -34.16432574,
+        51.71120006
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum3Petal2",
+      "shape": "sphere",
+      "position": [
+        0.03744275,
+        -0.12578266,
+        -0.04028698
+      ],
+      "rotation": [
+        -154.09829791,
+        -35.48276623,
+        -39.91581848
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum3Petal3",
+      "shape": "sphere",
+      "position": [
+        0.03615572,
+        -0.12160124,
+        -0.04144592
+      ],
+      "rotation": [
+        -139.69353501,
+        8.82758185,
+        -100.25470474
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum3Petal4",
+      "shape": "sphere",
+      "position": [
+        0.03867669,
+        -0.11866187,
+        -0.03910388
+      ],
+      "rotation": [
+        -175.56262728,
+        44.51089184,
+        -173.68337453
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum3Heart",
+      "shape": "sphere",
+      "position": [
+        0.03945656,
+        -0.1225,
+        -0.03945656
+      ],
+      "rotation": [
+        180.0,
+        45.0,
+        180.0
+      ],
+      "size": [
+        0.00336,
+        0.00336,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen3_0",
+      "shape": "sphere",
+      "position": [
+        0.02666453,
+        -0.12,
+        -0.04810408
+      ],
+      "rotation": [
+        0.0,
+        151.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen3_1",
+      "shape": "sphere",
+      "position": [
+        0.02104759,
+        -0.123,
+        -0.05081337
+      ],
+      "rotation": [
+        0.0,
+        157.5,
+        0.0
+      ],
+      "size": [
+        0.004,
+        0.004,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen3_2",
+      "shape": "sphere",
+      "position": [
+        0.01516005,
+        -0.126,
+        -0.05286939
+      ],
+      "rotation": [
+        0.0,
+        164.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Plum4Petal0",
+      "shape": "sphere",
+      "position": [
+        0.00658417,
+        -0.1225,
+        -0.05460447
+      ],
+      "rotation": [
+        173.12450646,
+        0.0,
+        90.0
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum4Petal1",
+      "shape": "sphere",
+      "position": [
+        0.00203904,
+        -0.12877697,
+        -0.05496219
+      ],
+      "rotation": [
+        179.34317646,
+        -2.02061261,
+        18.01158321
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum4Petal2",
+      "shape": "sphere",
+      "position": [
+        -0.00533113,
+        -0.12637938,
+        -0.05474102
+      ],
+      "rotation": [
+        175.49504631,
+        3.26612671,
+        -54.12850262
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum4Petal3",
+      "shape": "sphere",
+      "position": [
+        -0.00533113,
+        -0.11862062,
+        -0.05474102
+      ],
+      "rotation": [
+        175.49504631,
+        -3.26612671,
+        -125.87149738
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum4Petal4",
+      "shape": "sphere",
+      "position": [
+        0.00203904,
+        -0.11622303,
+        -0.05496219
+      ],
+      "rotation": [
+        179.34317646,
+        2.02061261,
+        161.98841679
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum4Heart",
+      "shape": "sphere",
+      "position": [
+        0.0,
+        -0.1225,
+        -0.0558
+      ],
+      "rotation": [
+        180.0,
+        0.0,
+        180.0
+      ],
+      "size": [
+        0.00576,
+        0.00576,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen4_0",
+      "shape": "sphere",
+      "position": [
+        -0.01516005,
+        -0.126,
+        -0.05286939
+      ],
+      "rotation": [
+        0.0,
+        196.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen4_1",
+      "shape": "sphere",
+      "position": [
+        -0.02104759,
+        -0.123,
+        -0.05081337
+      ],
+      "rotation": [
+        0.0,
+        202.5,
+        0.0
+      ],
+      "size": [
+        0.004,
+        0.004,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen4_2",
+      "shape": "sphere",
+      "position": [
+        -0.02666453,
+        -0.12,
+        -0.04810408
+      ],
+      "rotation": [
+        0.0,
+        209.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Plum5Petal0",
+      "shape": "sphere",
+      "position": [
+        -0.03629619,
+        -0.12397333,
+        -0.04132295
+      ],
+      "rotation": [
+        -140.9408944,
+        14.6281378,
+        72.71335703
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum5Petal1",
+      "shape": "sphere",
+      "position": [
+        -0.03910388,
+        -0.12633813,
+        -0.03867669
+      ],
+      "rotation": [
+        175.46447079,
+        45.13638186,
+        -6.38581966
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum5Petal2",
+      "shape": "sphere",
+      "position": [
+        -0.04144592,
+        -0.12339876,
+        -0.03615572
+      ],
+      "rotation": [
+        131.89678105,
+        10.13194369,
+        -81.03142921
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum5Petal3",
+      "shape": "sphere",
+      "position": [
+        -0.04028698,
+        -0.11921734,
+        -0.03744275
+      ],
+      "rotation": [
+        150.65580228,
+        -38.64922464,
+        -138.00808067
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum5Petal4",
+      "shape": "sphere",
+      "position": [
+        -0.03708327,
+        -0.11957244,
+        -0.04061811
+      ],
+      "rotation": [
+        -149.33507085,
+        -30.84364716,
+        130.84949603
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum5Heart",
+      "shape": "sphere",
+      "position": [
+        -0.03945656,
+        -0.1225,
+        -0.03945656
+      ],
+      "rotation": [
+        -180.0,
+        -45.0,
+        180.0
+      ],
+      "size": [
+        0.00336,
+        0.00336,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen5_0",
+      "shape": "sphere",
+      "position": [
+        -0.04810408,
+        -0.12,
+        -0.02666453
+      ],
+      "rotation": [
+        0.0,
+        241.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen5_1",
+      "shape": "sphere",
+      "position": [
+        -0.05081337,
+        -0.123,
+        -0.02104759
+      ],
+      "rotation": [
+        0.0,
+        247.5,
+        0.0
+      ],
+      "size": [
+        0.004,
+        0.004,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen5_2",
+      "shape": "sphere",
+      "position": [
+        -0.05286939,
+        -0.126,
+        -0.01516005
+      ],
+      "rotation": [
+        0.0,
+        254.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Plum6Petal0",
+      "shape": "sphere",
+      "position": [
+        -0.05480212,
+        -0.1271669,
+        -0.00466131
+      ],
+      "rotation": [
+        -96.85908678,
+        44.79422798,
+        85.15570015
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum6Petal1",
+      "shape": "sphere",
+      "position": [
+        -0.0549184,
+        -0.12838064,
+        0.00299486
+      ],
+      "rotation": [
+        83.15051324,
+        62.83364328,
+        -96.09992811
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum6Petal2",
+      "shape": "sphere",
+      "position": [
+        -0.05461414,
+        -0.12146753,
+        0.00650349
+      ],
+      "rotation": [
+        83.12531165,
+        -8.93634084,
+        -88.92707769
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum6Petal3",
+      "shape": "sphere",
+      "position": [
+        -0.05499031,
+        -0.11598126,
+        0.00103241
+      ],
+      "rotation": [
+        83.15643032,
+        -80.9364848,
+        -83.24108152
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum6Petal4",
+      "shape": "sphere",
+      "position": [
+        -0.05468592,
+        -0.11950366,
+        -0.00586944
+      ],
+      "rotation": [
+        -96.86871907,
+        -26.83341034,
+        93.11239978
+      ],
+      "size": [
+        0.00732,
+        0.01092,
+        0.0015
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "Plum6Heart",
+      "shape": "sphere",
+      "position": [
+        -0.0558,
+        -0.1225,
+        0.0
+      ],
+      "rotation": [
+        -180.0,
+        -90.0,
+        180.0
+      ],
+      "size": [
+        0.00576,
+        0.00576,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen6_0",
+      "shape": "sphere",
+      "position": [
+        -0.05286939,
+        -0.126,
+        0.01516005
+      ],
+      "rotation": [
+        0.0,
+        286.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen6_1",
+      "shape": "sphere",
+      "position": [
+        -0.05081337,
+        -0.123,
+        0.02104759
+      ],
+      "rotation": [
+        0.0,
+        292.5,
+        0.0
+      ],
+      "size": [
+        0.004,
+        0.004,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen6_2",
+      "shape": "sphere",
+      "position": [
+        -0.04810408,
+        -0.12,
+        0.02666453
+      ],
+      "rotation": [
+        0.0,
+        299.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Plum7Petal0",
+      "shape": "sphere",
+      "position": [
+        -0.0399186,
+        -0.12605694,
+        0.03783524
+      ],
+      "rotation": [
+        -21.98666268,
+        42.10914288,
+        148.94657957
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum7Petal1",
+      "shape": "sphere",
+      "position": [
+        -0.03676667,
+        -0.12500037,
+        0.04090491
+      ],
+      "rotation": [
+        34.35173406,
+        25.73097869,
+        -122.42378498
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum7Petal2",
+      "shape": "sphere",
+      "position": [
+        -0.03650181,
+        -0.12048838,
+        0.04114144
+      ],
+      "rotation": [
+        37.10698039,
+        -20.28964935,
+        -65.37370318
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum7Petal3",
+      "shape": "sphere",
+      "position": [
+        -0.03952117,
+        -0.11875638,
+        0.03825019
+      ],
+      "rotation": [
+        -13.56085346,
+        -44.32381925,
+        19.04516587
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum7Petal4",
+      "shape": "sphere",
+      "position": [
+        -0.04150798,
+        -0.12219793,
+        0.03608445
+      ],
+      "rotation": [
+        -48.910734,
+        -3.39460283,
+        87.04417547
+      ],
+      "size": [
+        0.00427,
+        0.00637,
+        0.0015
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "Plum7Heart",
+      "shape": "sphere",
+      "position": [
+        -0.03945656,
+        -0.1225,
+        0.03945656
+      ],
+      "rotation": [
+        0.0,
+        -45.0,
+        0.0
+      ],
+      "size": [
+        0.00336,
+        0.00336,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen7_0",
+      "shape": "sphere",
+      "position": [
+        -0.02666453,
+        -0.12,
+        0.04810408
+      ],
+      "rotation": [
+        0.0,
+        331.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen7_1",
+      "shape": "sphere",
+      "position": [
+        -0.02104759,
+        -0.123,
+        0.05081337
+      ],
+      "rotation": [
+        0.0,
+        337.5,
+        0.0
+      ],
+      "size": [
+        0.004,
+        0.004,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "Pollen7_2",
+      "shape": "sphere",
+      "position": [
+        -0.01516005,
+        -0.126,
+        0.05286939
+      ],
+      "rotation": [
+        0.0,
+        344.0,
+        0.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0015
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagPaper",
+      "shape": "cube",
+      "position": [
+        0.00877459,
+        -0.26546332,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.039,
+        0.144,
+        0.0012
+      ],
+      "material": {
+        "name": "Midnight",
+        "color": "#123760",
+        "metallic": 0.04,
+        "roughness": 0.58
+      }
+    },
+    {
+      "name": "TagCap",
+      "shape": "cube",
+      "position": [
+        0.00012187,
+        -0.19499255,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.04,
+        0.003,
+        0.0025
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagFoot",
+      "shape": "cube",
+      "position": [
+        0.01742732,
+        -0.3359341,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.04,
+        0.002,
+        0.002
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagPin",
+      "shape": "sphere",
+      "position": [
+        0.00060935,
+        -0.19896273,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.005,
+        0.005,
+        0.0034
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagFrame0",
+      "shape": "cube",
+      "position": [
+        -0.00809869,
+        -0.2675351,
+        0.00065
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.0006,
+        0.135,
+        0.00035
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagFrame2",
+      "shape": "cube",
+      "position": [
+        0.02564788,
+        -0.26339154,
+        0.00065
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.0006,
+        0.135,
+        0.00035
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagMoon",
+      "shape": "sphere",
+      "position": [
+        0.00402169,
+        -0.22675402,
+        0.0007
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.022,
+        0.022,
+        0.001
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagCloudA",
+      "shape": "cube",
+      "position": [
+        -0.00120237,
+        -0.23344052,
+        0.0013
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.02,
+        0.00135,
+        0.00055
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagCloudB",
+      "shape": "cube",
+      "position": [
+        0.00114833,
+        -0.23617442,
+        0.0013
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.014,
+        0.00085,
+        0.00055
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagCloudC",
+      "shape": "cube",
+      "position": [
+        0.01234526,
+        -0.22069447,
+        0.0013
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.014,
+        0.001,
+        0.00055
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagFlower0_0",
+      "shape": "sphere",
+      "position": [
+        0.013304,
+        -0.25311932,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.00315,
+        0.0049,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagFlower0_1",
+      "shape": "sphere",
+      "position": [
+        0.01098265,
+        -0.25528401,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        79.0
+      ],
+      "size": [
+        0.00315,
+        0.0049,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagFlower0_2",
+      "shape": "sphere",
+      "position": [
+        0.01232406,
+        -0.25816066,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        151.0
+      ],
+      "size": [
+        0.00315,
+        0.0049,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagFlower0_3",
+      "shape": "sphere",
+      "position": [
+        0.01547444,
+        -0.25777385,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        223.0
+      ],
+      "size": [
+        0.00315,
+        0.0049,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagFlower0_4",
+      "shape": "sphere",
+      "position": [
+        0.01608008,
+        -0.25465812,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        295.0
+      ],
+      "size": [
+        0.00315,
+        0.0049,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagCore0",
+      "shape": "sphere",
+      "position": [
+        0.01363305,
+        -0.25579919,
+        0.0011
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.0025,
+        0.0025,
+        0.0008
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagFlower1_0",
+      "shape": "sphere",
+      "position": [
+        0.00284739,
+        -0.27219351,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        26.0
+      ],
+      "size": [
+        0.00252,
+        0.00392,
+        0.00074
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "TagFlower1_1",
+      "shape": "sphere",
+      "position": [
+        0.00165529,
+        -0.27443552,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        98.0
+      ],
+      "size": [
+        0.00252,
+        0.00392,
+        0.00074
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "TagFlower1_2",
+      "shape": "sphere",
+      "position": [
+        0.00341919,
+        -0.27626209,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        170.0
+      ],
+      "size": [
+        0.00252,
+        0.00392,
+        0.00074
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "TagFlower1_3",
+      "shape": "sphere",
+      "position": [
+        0.00570144,
+        -0.27514897,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        242.0
+      ],
+      "size": [
+        0.00252,
+        0.00392,
+        0.00074
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "TagFlower1_4",
+      "shape": "sphere",
+      "position": [
+        0.00534804,
+        -0.27263445,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        314.0
+      ],
+      "size": [
+        0.00252,
+        0.00392,
+        0.00074
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "TagCore1",
+      "shape": "sphere",
+      "position": [
+        0.00379427,
+        -0.27413491,
+        0.0011
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.002,
+        0.002,
+        0.0008
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagFlower2_0",
+      "shape": "sphere",
+      "position": [
+        0.01353158,
+        -0.28777331,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        45.0
+      ],
+      "size": [
+        0.00189,
+        0.00294,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagFlower2_1",
+      "shape": "sphere",
+      "position": [
+        0.01323366,
+        -0.28965429,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        117.0
+      ],
+      "size": [
+        0.00189,
+        0.00294,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagFlower2_2",
+      "shape": "sphere",
+      "position": [
+        0.01493052,
+        -0.29051888,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        189.0
+      ],
+      "size": [
+        0.00189,
+        0.00294,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagFlower2_3",
+      "shape": "sphere",
+      "position": [
+        0.01627715,
+        -0.28917225,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        261.0
+      ],
+      "size": [
+        0.00189,
+        0.00294,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagFlower2_4",
+      "shape": "sphere",
+      "position": [
+        0.01541256,
+        -0.28747539,
+        0.0008
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        333.0
+      ],
+      "size": [
+        0.00189,
+        0.00294,
+        0.00074
+      ],
+      "material": {
+        "name": "Snow",
+        "color": "#FFF1D1",
+        "metallic": 0.04,
+        "roughness": 0.27
+      }
+    },
+    {
+      "name": "TagCore2",
+      "shape": "sphere",
+      "position": [
+        0.0146771,
+        -0.28891882,
+        0.0011
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        7.0
+      ],
+      "size": [
+        0.0015,
+        0.0015,
+        0.0008
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagPeakL0",
+      "shape": "cube",
+      "position": [
+        0.00668395,
+        -0.31408049,
+        0.00082
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        37.0
+      ],
+      "size": [
+        0.02,
+        0.001,
+        0.00055
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "TagPeakR0",
+      "shape": "cube",
+      "position": [
+        0.02256469,
+        -0.31213058,
+        0.00082
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -23.0
+      ],
+      "size": [
+        0.02,
+        0.001,
+        0.00055
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "TagPeakL1",
+      "shape": "cube",
+      "position": [
+        0.00741517,
+        -0.32003577,
+        0.00082
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        37.0
+      ],
+      "size": [
+        0.02,
+        0.001,
+        0.00055
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagPeakR1",
+      "shape": "cube",
+      "position": [
+        0.02329591,
+        -0.31808586,
+        0.00082
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -23.0
+      ],
+      "size": [
+        0.02,
+        0.001,
+        0.00055
+      ],
+      "material": {
+        "name": "Gold",
+        "color": "#EAB35A",
+        "metallic": 0.78,
+        "roughness": 0.24
+      }
+    },
+    {
+      "name": "TagPeakL2",
+      "shape": "cube",
+      "position": [
+        0.00814638,
+        -0.32599105,
+        0.00082
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        37.0
+      ],
+      "size": [
+        0.02,
+        0.001,
+        0.00055
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    },
+    {
+      "name": "TagPeakR2",
+      "shape": "cube",
+      "position": [
+        0.02402712,
+        -0.32404114,
+        0.00082
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -23.0
+      ],
+      "size": [
+        0.02,
+        0.001,
+        0.00055
+      ],
+      "material": {
+        "name": "Mist",
+        "color": "#6CD1C0",
+        "metallic": 0.1,
+        "roughness": 0.26
+      }
+    }
+  ]
+}
