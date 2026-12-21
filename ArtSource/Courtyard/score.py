@@ -47,11 +47,26 @@ bell=np.zeros(rate*4)
 for delay,frequency,gain in [(0,1318,.8),(.21,1760,.35),(.55,1318,.24)]:
     add(bell,delay,frequency,3.4,gain,.002,1.7,[(1,1),(1.004,.35),(2.34,.2),(3.76,.11)])
 write("Porcelain",bell)
-wheel=np.zeros(int(rate*3.4))
-for step in range(13):
-    t=2.15*np.arccos(1-2*step/12)/np.pi
-    noise = rng.normal(0,.18,1000)*np.exp(-np.arange(1000)/120)
-    wheel[int(rate*t):int(rate*t)+1000]+=noise
-    add(wheel,t,620 if step%2 else 398,.22,.76,.0006,59,[(1,1),(2.71,.44),(4.05,.2)])
-add(wheel,2.1,880,1.3,.23,.002,3.1,[(1,1),(2.46,.27)])
+
+# Two contacts per tooth: the pawl lifts and settles against a felt-lined case.
+wheel = np.zeros(round(rate*2.45))
+t = np.arange(round(rate*.115))/rate
+def click(at, gain, pitch):
+    dry = rng.normal(size=len(t))
+    felt = np.convolve(dry, np.hanning(11)/5, 'same')
+    contact = (felt - np.convolve(felt, np.ones(33)/33, 'same'))*np.exp(-t*320)
+    body = .0
+    for freq, weight, damper in [(343,.19,110),(713,.13,167),(1281,.18,211),(2182,.093,238),(3243,.042,345)]:
+        body += weight*np.sin(tau*freq*pitch*t)*np.exp(-t*damper)
+    start = round(at*rate)
+    wheel[start:start+len(t)] += gain*(body+contact)*(1-np.exp(-t*2600))
+
+for step in range(19):
+    phase = step/18
+    at = .012+2.16*np.arccos(1-2*phase)/np.pi+rng.uniform(-.004,.004)
+    gain = (.87+.13*np.sin(np.pi*phase))*rng.uniform(.8,1.1)
+    click(at, gain, rng.uniform(.965,1.04))
+    click(at+rng.uniform(.016,.027), gain*rng.uniform(.29,.46), 1.23)
+for dt, gain in [(.018,.105),(.037,.061),(.071,.035)]:
+    wheel[round(dt*rate):] += gain*wheel[:-round(dt*rate)]
 write("Escapement",wheel)
