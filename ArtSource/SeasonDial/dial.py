@@ -111,7 +111,7 @@ def text(s,x,y,angle,sz,c):
     font=ImageFont.truetype('C:/Windows/Fonts/simkai.ttf',sz)
     glyph=Image.new('L',(sz*5,sz*2))
     ImageDraw.Draw(glyph).text((sz*2.5,sz),s,font=font,anchor='mm',fill=255)
-    glyph=glyph.rotate(angle,Image.Resampling.BICUBIC)
+    glyph=glyph.rotate(angle,Image.Resampling.BICUBIC,expand=True)
     for target,k in zip([base,metal],shade(c)):
         target.paste(k,(int(x-glyph.width/2),int(y-glyph.height/2)),glyph)
 # Constellations, fine radial divisions and engine-turned borders.
@@ -134,7 +134,8 @@ for i,s in enumerate(terms):
     t=i*15
     line([polar(t-7.5,117),polar(t-7.5,140)],'Brass',2)
     circle(t-7.5,129,1,'Gold')
-    text(s,*polar(t,129),-t if t<=90 or t>=270 else 180-t,51 if i%3==0 else 45,light[i//6] if i%6==0 else 'Ivory')
+    # Each term reads upright from the nearest point on the outer rim.
+    text(s,*polar(t,129),180-t,51 if i%3==0 else 45,light[i//6] if i%6==0 else 'Ivory')
 # Each enamel quadrant has mirrored gilded stems and small almond-shaped leaves.
 for i in range(4):
     for side in (-1,1):
