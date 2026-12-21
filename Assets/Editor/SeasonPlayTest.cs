@@ -40,6 +40,100 @@ public static class SeasonPlayTest
         Expect(Vector4.Distance(actual,expected)<.005f,"season "+season+" got "+actual);
         Expect(Quaternion.Angle(rest*Quaternion.Euler(0,90*season,0),hand.localRotation)<.2f,"dial alignment");
     }
+    static void PhotographMirror(Camera camera)
+    {
+        var target=RenderTexture.GetTemporary(1600,960,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var photo=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+        var previous=RenderTexture.active;
+        var oldTarget=camera.targetTexture;
+        var position=camera.transform.position;
+        var rotation=camera.transform.rotation;
+        try
+        {
+            camera.targetTexture=target;
+            camera.transform.position=new Vector3(.91f,1.61f,-2.63f);
+            camera.transform.LookAt(new Vector3(.39f,1.53f,2.6f));
+            camera.Render();
+            RenderTexture.active=target;
+            photo.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
+            photo.Apply();
+            System.IO.File.WriteAllBytes("Logs/MirrorClientSim.png",photo.EncodeToPNG());
+        }
+        finally
+        {
+            RenderTexture.active=previous;
+            camera.targetTexture=oldTarget;
+            camera.transform.SetPositionAndRotation(position,rotation);
+            RenderTexture.ReleaseTemporary(target);
+            UnityEngine.Object.Destroy(photo);
+        }
+    }
+    static void VerifyMirror()
+    {
+        var button=GameObject.Find("Looking Glass").GetComponent<UdonBehaviour>();
+        var plane=(GameObject)button.GetProgramVariable("mirror");
+        var dial=button.GetComponent<Renderer>();
+        Expect(plane.activeSelf && dial.sharedMaterial.GetFloat("_Lit")==1,"mirror on");
+
+        // Put a distinct test colour BEHIND the camera on the local avatar layer.
+        // It can only reach the middle pixel through the SDK reflection.
+        var camera=new GameObject("Test spectator").AddComponent<Camera>();
+        camera.enabled=false;
+        camera.transform.position=new Vector3(-1.36f,1.6f,-2.25f);
+        camera.cullingMask=LayerMask.GetMask("Default","Water","Environment","Player","Interactive");
+        var rt=new RenderTexture(640,384,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear);
+        var frame=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false,true);
+        camera.targetTexture=rt;
+        var marker=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        marker.layer=LayerMask.NameToLayer("MirrorReflection");
+        marker.transform.position=camera.transform.position-Vector3.forward;
+        marker.transform.localScale=Vector3.one*.58f;
+        var pink=new Material(Shader.Find("Unlit/Color")){color=Color.magenta};
+        marker.GetComponent<Renderer>().sharedMaterial=pink;
+        var previous=RenderTexture.active;
+        void Sample()
+        {
+            camera.Render();
+            RenderTexture.active=rt;
+            frame.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
+            frame.Apply();
+            RenderTexture.active=previous;
+        }
+        try
+        {
+            Sample();
+            var result=frame.GetPixel(320,192);
+            var background=frame.GetPixel(220,209);
+            float opacity=plane.GetComponent<Renderer>().sharedMaterial.GetFloat("_Opacity");
+            marker.layer=LayerMask.NameToLayer("Player");
+            Sample();
+            var remote=frame.GetPixel(320,192);
+            marker.SetActive(false);
+            PhotographMirror(camera);
+            button.Interact();
+            Expect(!plane.activeSelf && dial.sharedMaterial.GetFloat("_Lit")==0,"mirror off");
+            Sample();
+            Color center=frame.GetPixel(320,192);
+            Color garden=frame.GetPixel(220,209);
+            Debug.Log("SEASON REFLECTION center "+center+" -> "+result+" garden "+garden+" -> "+background);
+            var expected=Color.Lerp(center,Color.magenta,opacity);
+            Expect(opacity>.5f && opacity<1 && ((Vector4)(result-expected)).magnitude<.05f,
+                "translucent local reflection");
+            Expect(((Vector4)(remote-expected)).magnitude<.05f,"translucent remote layer");
+            Expect(((Vector4)(background-garden)).magnitude<.025f,"unchanged courtyard through mirror");
+            Expect(!music.mute && !(bool)clock.GetProgramVariable("paused"),"local mirror independent of music and clock");
+        }
+        finally
+        {
+            camera.targetTexture=null;
+            rt.Release();
+            UnityEngine.Object.Destroy(camera.gameObject);
+            UnityEngine.Object.Destroy(marker);
+            UnityEngine.Object.Destroy(pink);
+            UnityEngine.Object.Destroy(frame);
+            UnityEngine.Object.Destroy(rt);
+        }
+    }
     static void Check()
     {
         float deadline=SessionState.GetFloat(Key,0);
@@ -51,7 +145,7 @@ public static class SeasonPlayTest
             var player=Networking.LocalPlayer;
             if(!Utilities.IsValid(player))return;
             var spawn=new Vector3(0,0,-3);
-            if(step==0){
+            if(step==0 && clock==null){
                 Expect(Vector3.Distance(spawn,player.GetPosition())<.35f,"spawn "+player.GetPosition());
                 clock=GameObject.Find("Season Clock").GetComponent<UdonBehaviour>();
                 for(int i=0;i<6;i++)buttons[i]=GameObject.Find("Switch "+i).GetComponent<UdonBehaviour>();
@@ -61,6 +155,19 @@ public static class SeasonPlayTest
                 hand=GameObject.Find("Hand").transform;
                 rest=hand.localRotation;
                 Verify(0);
+                var button=GameObject.Find("Looking Glass").GetComponent<UdonBehaviour>();
+                Expect(!((GameObject)button.GetProgramVariable("mirror")).activeSelf,"mirror initially off");
+                var eye=player.GetPosition()+Vector3.up*1.58f;
+                var aim=button.GetComponent<Collider>().bounds.center-eye;
+                Expect(Physics.Raycast(eye,aim,out var hit,button.proximity) && hit.transform==button.transform,
+                    "reachable from spawn");
+                button.Interact();
+                // Wait for the SDK mirror camera to initialize before checking the pixels.
+                until=Time.time+.6f;
+                return;
+            }
+            if(step==0){
+                VerifyMirror();
                 buttons[5].Interact();
                 Expect(music.mute,"local music off");
                 buttons[5].Interact();

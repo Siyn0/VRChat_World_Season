@@ -165,6 +165,18 @@ public static class SeasonStage
             if(!Physics.Raycast(eye,b.transform.position-eye,out var press,2.2f) || press.transform!=b.transform || b.clock!=clock)
                 throw new Exception("Unreachable "+b.name+" hit "+press.transform);
         }
+        var button=Object.FindObjectOfType<GalleryMirrorSwitch>();
+        if(!button || !button.mirror || button.mirror.activeSelf || button.mirror.GetComponent<Collider>())
+            throw new Exception("Missing or obstructing mirror");
+        var mirror=button.mirror.GetComponent<VRCMirrorReflection>();
+        if(!mirror || mirror.m_ReflectLayers.value!=LayerMask.GetMask("Player","MirrorReflection")
+           || mirror.cameraClearFlags!=MirrorClearFlags.SolidColor || mirror.customClearColor.a!=0)
+            throw new Exception("Unexpected mirror mask or background");
+        V switchEye=new V(.13f,1.58f,-1.83f);
+        V handle=button.GetComponent<Collider>().bounds.center;
+        if(!Physics.Raycast(switchEye,handle-switchEye,out var mirrorHit,2.2f)
+            || mirrorHit.transform!=button.transform)throw new Exception("Unreachable mirror switch");
+        Debug.Log("SEASON mirror switch reachable, plane clear");
         var cam=Camera.main;
         var rt=new RenderTexture(1600,960,24){antiAliasing=4};
         cam.targetTexture=rt;
@@ -201,6 +213,7 @@ public static class SeasonStage
         Shot("Portico",new V(1.4f,1.7f,-12.85f),new V(0,3.64f,.18f),72);
         Shot("Facade",new V(.15f,1.5f,13.52f),new V(0,6.05f,0),77);
         Shot("Dial",new V(.18f,1.44f,-1.72f),new V(-.13f,1.06f,-.93f),46);
+        Shot("LookingGlass",new V(.31f,1.33f,-1.64f),new V(.236f,1.024f,-.96f),40);
         for(int i=0;i<4;i++){
             var w=Vector4.zero; w[i]=1; temp.SetVector("_Seasons",w);
             lake.SetVector("_Seasons",w);

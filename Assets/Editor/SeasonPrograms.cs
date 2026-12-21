@@ -7,7 +7,7 @@ public static class SeasonPrograms
 {
     public static void Compile()
     {
-        foreach (string name in new[] { "SeasonClock", "SeasonControl" })
+        foreach (string name in new[] { "SeasonClock", "SeasonControl", "GalleryMirrorSwitch" })
         {
             string path = "Assets/Season/Udon/" + name;
             if (AssetDatabase.LoadAssetAtPath<UdonSharpProgramAsset>(path + ".asset")) continue;

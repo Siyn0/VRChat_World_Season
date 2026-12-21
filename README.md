@@ -13,6 +13,8 @@
 
 走近桌子，瞄准岁时仪的樱花、绿叶、枫叶或雪花就能换季。庭院每 3 分钟自动换季，一轮 12 分钟。按右侧旋钮可暂停或继续循环。暂停时仍可选季节，选季或恢复循环会从该季重新计时。拨动左侧风铃可开关自己的音乐。
 
+点击岁时仪右侧的[黄铜台镜](ArtSource/Mirror/LookingGlass.png)，打开面向庭院的[半透明镜子](ArtSource/Mirror/MirrorClientSim.png)。台镜亮蓝时表示已开启。走到桌子侧面可以看清全身，再点台镜就能关闭。每位玩家进入时默认关闭，各自独立控制。
+
 房间共享季节和暂停状态。[SeasonClock](Assets/Season/Udon/SeasonClock.cs) 通过 Udon 手动同步起始季节、暂停标记和服务器时间戳。指针、齿轮、换色、飘落和音效在本地表现。春天的飘粒和夏夜的萤光分别保留约三成和四分之一，秋叶与冬雪保持原密度。阔叶树入冬落叶，回春时从叶柄向外长出新叶，针叶树保留。背景音乐和两段音效由[原创配乐脚本](ArtSource/Courtyard/score.py)生成。
 
 ## 本地开发
@@ -32,6 +34,10 @@
 
 庭院着色器采用世界坐标纹理投影。日照贴图红通道保存全景深度，绿通道排除落叶树冠，冬春过渡时混合两套阴影。改变布局后需重新烘焙。
 
+[庭院镜](Assets/Season/Garden/GalleryMirror.mat)采用 SDK 的 VRCMirror 示例和[自定义着色器](Assets/Season/Garden/GalleryMirror.shader)，镜面宽 7.6 米、高 4.7 米，无碰撞。只选择 Player 和 MirrorReflection 图层，背景清为透明黑色。材质的 Avatar opacity 控制倒影不透明度，默认 0.84。台镜使用[本地 Udon 开关](Assets/Season/Udon/GalleryMirrorSwitch.cs)，没有网络同步。
+
+台镜的 [Arachne 原生工程](ArtSource/Mirror/LookingGlass.arcd) 可直接编辑。保存后从项目根目录运行 `blender --background --factory-startup --python ArtSource/Mirror/build.py` 生成 FBX。导出阶段用 UV0 编码六种表面，材质名称应与脚本调色板对应。仅在需要按参数重新设计并覆盖原工程时，运行 `python ArtSource/Mirror/build.py --design E:/Code/Arachne/bin/arachne.exe`。
+
 两座浅池使用独立的 [Tarn 着色器](Assets/Season/Garden/Tarn.shader)，在不透明几何之后绘制（队列 2980）。庭院先绘制镜像几何，水面按风纹和脚步波形扭曲倒影。倒影不含玩家化身、岁时仪和风铃。Udon 在本地每 0.1 秒采样玩家位置，保留最近 12 次扰动，涟漪在 2.4 秒内消散。波纹不单独联网同步，各客户端看到的细节可能略有差异。浮叶为装饰，不参与碰撞。春、夏、秋、冬分别表现灰雾绯花、蓝紫星夜、暮光金林和覆雪遗迹，昼夜随季节一起改变。
 
 批处理使用 `-batchmode -projectPath <项目目录> -executeMethod <方法名>`。以下命令应在编辑器未打开该项目时运行。
@@ -40,7 +46,7 @@
 | --- | --- | --- |
 | CourtyardLighting.Bake | 按当前布局重新烘焙太阳阴影并生成预览 | 是 |
 | SeasonStage.Preview | 检查出生点、石道通行、交互射线和资源引用，将预览输出到 Logs | 是 |
-| SeasonPlayTest.Run | ClientSim 触发 Udon 交互，验证暂停、选季、指针、音乐、自动循环、大厅与庭院落地、石道无水纹、入水、移动、静止、离水消退和重生。仅在测试中将每季缩短为 5 秒 | 否 |
+| SeasonPlayTest.Run | ClientSim 触发 Udon 交互，检查台镜开关、本地和远端图层反射及院景透明度，验证暂停、选季、指针、音乐、自动循环、大厅与庭院落地、石道无水纹、入水、移动、静止、离水消退和重生。仅在测试中将每季缩短为 5 秒 | 否 |
 | CourtyardLighting.Export | 烘焙日照、生成预览并通过 SDK 导出本地 Windows 测试包，不上传世界 | 是 |
 
 仍需使用两个 VRChat 客户端核对中途加入、交替操作及房主离开后的同步。
