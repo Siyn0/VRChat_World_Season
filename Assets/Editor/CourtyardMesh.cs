@@ -8,7 +8,7 @@ using static UnityEngine.Mathf;
 using V = UnityEngine.Vector3;
 
 // Each small source file produces one static mesh, with no generator in the player.
-[ScriptedImporter(1, "grove")]
+[ScriptedImporter(2, "grove")]
 public class CourtyardMesh : ScriptedImporter
 {
     public override void OnImportAsset(AssetImportContext ctx)
@@ -62,11 +62,12 @@ internal sealed class GardenGeometry
         V u=Round(yaw+PI/2)*w*.5f,v=Round(yaw)*d*.5f,y=up*h*.5f;
         V a=p-u-v,b=p-u+v,c=p+u+v,e=p+u-v;
         Quad(a+y,b+y,c+y,e+y,color,k,1,lum);
-        Quad(a-y,e-y,c-y,b-y,color,0,1,lum);
-        Quad(a-y,a+y,e+y,e-y,color,0,1,lum);
-        Quad(b-y,c-y,c+y,b+y,color,0,1,lum);
-        Quad(a-y,b-y,b+y,a+y,color,0,1,lum);
-        Quad(e-y,e+y,c+y,c-y,color,0,1,lum);
+        int sides=k==4?0:k;
+        Quad(a-y,e-y,c-y,b-y,color,sides,1,lum);
+        Quad(a-y,a+y,e+y,e-y,color,sides,1,lum);
+        Quad(b-y,c-y,c+y,b+y,color,sides,1,lum);
+        Quad(a-y,b-y,b+y,a+y,color,sides,1,lum);
+        Quad(e-y,e+y,c+y,c-y,color,sides,1,lum);
     }
     void Rod(V a,V b,float r,float s,int color,int sides=8,int k=0,float mix=1,float lum=1)
     {
@@ -324,7 +325,6 @@ internal sealed class GardenGeometry
         }
         // Rosewood table, brass edging, mortise joints and a bent bell hanger.
         V table=-z*.93f;
-        Disc(table+.011f*up,.89f,.52f,0x887670);
         foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1}){
             V q=table+x*(a*.47f)+z*(b*.21f);
             Box(q+up*.394f,.084f,.79f,.084f,Wood);
@@ -361,7 +361,7 @@ internal sealed class GardenGeometry
                 Rod(p+h*(.15f+j*.16f)*up,p+h*(.55f+j*.16f)*up,h*(.34f-.041f*j),.02f,0x356964,7,4);
             Lump(p-up,5,2,5,0x4b7471);
         }
-        Pavilion(new V(13,3.2f,21),1.72f,4);
+        Pavilion(new V(16,2.35f,23),1.42f,4);
         Pavilion(new V(-18,2,-13),1.43f,3);
         for(int i=0;i<16;i++){
             V p=Round(R(0,Tau))*R(35,48)+up*R(11,24);

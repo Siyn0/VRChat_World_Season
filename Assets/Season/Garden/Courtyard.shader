@@ -1,6 +1,10 @@
 Shader "Season/Courtyard"
 {
-    Properties { _Seasons ("Spring Summer Autumn Winter", Vector) = (1,0,0,0) }
+    Properties
+    {
+        _Seasons ("Spring Summer Autumn Winter", Vector) = (1,0,0,0)
+        _Shade ("Courtyard depth", 2D) = "black" {}
+    }
     SubShader
     {
         Tags { "RenderType"="Opaque" "Queue"="Geometry" "DisableBatching"="True" }
@@ -29,6 +33,15 @@ Shader "Season/Courtyard"
                 UNITY_VERTEX_OUTPUT_STEREO
             };
             float4 _Seasons;
+            sampler2D _Shade;
+            float shadeAt(float2 uv, float y)
+            {
+                float2 d = float2(.00095, .00046);
+                float2 e = float2(-d.y,d.x);
+                float4 h = float4(tex2D(_Shade,uv+d).r, tex2D(_Shade,uv-d).r,
+                                  tex2D(_Shade,uv+e).r, tex2D(_Shade,uv-e).r);
+                return dot(smoothstep(.075,.24,h*8-y),.25);
+            }
             float3 year(float3 a, float3 b, float3 c, float3 d)
             {
                 return a*_Seasons.x+b*_Seasons.y+c*_Seasons.z+d*_Seasons.w;
@@ -64,10 +77,10 @@ Shader "Season/Courtyard"
                     // A whole petal follows one trajectory, even as it wraps to the top.
                     float id = v.data.y;
                     float u = frac(id + t*(.067+.042*frac(id*67)));
-                    p.y += (1-u)*6.8;
+                    p.y += lerp((1-u)*6.8, .9+1.8*frac(id*21)+.48*sin(id*37+t), _Seasons.y);
                     p.x += sin(t*1.37+id*96)*.5+u*1.9;
                     p.z += cos(t*.92+id*187)*.44;
-                    color = year(float3(1,.76,.86),float3(1,1,.53),float3(1,.50,.09),float3(1,1,1));
+                    color = year(float3(1,.76,.86),float3(1,1,.53)*(.94+.21*sin(id*73+t*3)),float3(1,.50,.09),float3(1,1,1));
                 }
                 if (k != 7 && k != 9)
                     color *= year(float3(1,.99,1),float3(.97,1,.99),float3(1.08,.945,.84),float3(.92,.96,1.02));
@@ -88,7 +101,7 @@ Shader "Season/Courtyard"
                     float3 ray = normalize(p - _WorldSpaceCameraPos);
                     float3 sky = year(float3(.27,.67,.87),float3(.09,.55,.85),float3(.37,.55,.76),float3(.42,.59,.80));
                     color = lerp(haze,sky,smoothstep(.018,.77,ray.y));
-                    float d = length(ray-normalize(float3(-.48,.39,1)));
+                    float d = length(ray-normalize(float3(-.79,.54,1)));
                     color += float3(.28,.19,.075)*exp(-d*5);
                     color = lerp(color,float3(1.24,1.15,.83),1-smoothstep(.064,.066,d));
                 }
@@ -103,6 +116,19 @@ Shader "Season/Courtyard"
                         color += .08*saturate(1-normalize(_WorldSpaceCameraPos-p).y);
                     }
                     float dist = distance(_WorldSpaceCameraPos,p);
+                    if (i.kind < 5.5 && max(abs(p.x),abs(p.z)) < 11)
+                    {
+                        float2 uv=(p.xz+float2(.61,.38)*p.y)/24+.5;
+                        float shadow = shadeAt(uv,p.y);
+                        color *= lerp(1,float3(.70,.77,.87),shadow);
+                        float dapples = sin(p.x*10+p.z*4)*sin(p.z*11.3+p.y*2.4);
+                        color += .024*dapples*(1-shadow);
+                        if (abs(i.kind-3)<.1)
+                        {
+                            float2 bank=abs(float2(abs(p.x)-3.75,p.z-2.6))/float2(1.81,3.2);
+                            color*=1-.27*smoothstep(.73,1,max(bank.x,bank.y));
+                        }
+                    }
                     color = lerp(color,haze,.84*smoothstep(9,54,dist));
                 }
                 return half4(GammaToLinearSpace(max(color,0)),1);

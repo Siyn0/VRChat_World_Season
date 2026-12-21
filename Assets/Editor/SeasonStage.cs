@@ -225,6 +225,8 @@ public static class SeasonStage
         var rt=new RenderTexture(1400,900,24){antiAliasing=4};
         cam.targetTexture=rt;
         var temp=new Material(clock.seasonalMeshes[0].sharedMaterial);
+        if(!temp.GetTexture("_Shade") && File.Exists(Dir+"Sunlight.png"))
+            throw new Exception("Missing baked sunlight");
         foreach(var r in clock.seasonalMeshes)r.sharedMaterial=temp;
         void Shot(string name,V eye,V look,float fov)
         {
@@ -239,11 +241,11 @@ public static class SeasonStage
             RenderTexture.active=null;
             Object.DestroyImmediate(tex);
         }
-        Shot("Arrival",new V(0,1.56f,-3),new V(0,1.82f,3),62);
-        Shot("Dial",new V(.18f,1.44f,-1.68f),new V(-.13f,1.03f,-.93f),41);
+        Shot("Arrival",new V(0,1.56f,-3),new V(0,1.82f,3),72);
+        Shot("Dial",new V(.18f,1.44f,-1.72f),new V(-.13f,1.06f,-.93f),46);
         for(int i=0;i<4;i++){
             var w=Vector4.zero; w[i]=1; temp.SetVector("_Seasons",w);
-            Shot(Marks[i],new V(-3.62f,1.45f,-2.03f),new V(.29f,2.1f,4.1f),60);
+            Shot(Marks[i],new V(-4.88f,1.82f,-3.55f),new V(.7f,2.08f,3.92f),58);
         }
         cam.targetTexture=null;
         rt.Release();
