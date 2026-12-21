@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 using static UnityEngine.Mathf;
 using V = UnityEngine.Vector3;
@@ -47,6 +48,22 @@ internal sealed partial class Vale
             normals[id]=V.Cross(dx,dy).normalized;
         }
     }
+    // Packed Arachne slabs: vertex count, index count, curb flag, xyz+normal, indices.
+    public const string Paving="Assets/Editor/Causeway.bytes";
+    void Causeway()
+    {
+        using(var file=new BinaryReader(File.OpenRead(Paving))){
+            V ReadVector()=>new V(file.ReadSingle(),file.ReadSingle(),file.ReadSingle());
+            int count=file.ReadInt32();
+            for(int i=0;i<count;i++){
+                int first=points.Count,n=file.ReadInt32(),size=file.ReadInt32();
+                float tone=file.ReadBoolean()?R(.71f,.8f):R(.94f,1.055f);
+                float seed=R();
+                for(int j=0;j<n;j++)Vertex(ReadVector(),ReadVector(),Paver,tone,seed);
+                for(int j=0;j<size;j++)faces.Add(first+file.ReadInt32());
+            }
+        }
+    }
     void Land()
     {
         const int cols=168;
@@ -58,26 +75,13 @@ internal sealed partial class Vale
             if(i==0||j==0)continue;
             Tri(id-cols-2,id-1,id);Tri(id-cols-2,id,id-cols-1);
         }
-        for(int j=0;j<27;j++){
-            float d=1.735f+j*.918f;
-            for(int i=-2;i<=2;i++){
-                float w=R(.58f,.7f);
-                Brick(new V(i*.68f,R(-.136f,-.086f),d+R(-.036f,.036f)),w,.226f,R(.84f,.928f),Block,R(.8f,1.2f),R(-.053f,.053f),R(.023f,.072f));
-            }
-            foreach(int s in new[]{-1,1})
-                Brick(new V(1.82f*s,R(-.122f,-.06f),d),.24f,.244f,.89f,Block,R(.6f,.93f),R(-.057f,.057f));
-        }
+        Causeway();
         for(int i=0;i<470;i++){
             V p=Base(R(2.05f,16)*(i%2==0?1:-1),R(1.65f,25));
             if(p.y<-.27f)continue;
             float r=R(.057f,.48f);
             if(Abs(p.x)>9.9f && i%3==0)r=R(.55f,2.01f);
             Boulder(p,new V(r,r*R(.51f,1.17f),r*R(.74f,1.38f)),r>.5f?18:10);
-        }
-        for(int i=0;i<480;i++){
-            V p=Base(R(-1.8f,1.8f),R(2,24));
-            float r=R(.012f,.065f);
-            Boulder(new V(p.x,.016f,p.z),new V(r,r*.62f,r),6);
         }
         // Partially buried, weathered terminus beyond the walkable path.
         for(int j=0;j<9;j++)
@@ -214,8 +218,9 @@ internal sealed partial class Vale
             }
             if(f>.46f && j<4480)Lily(p,h+.127f,f);
         }
-        for(int i=0;i<702;i++){
-            V p=new V(R(-1.88f,1.88f),R(.033f,.058f),R(1.61f,24));
+        for(int i=0;i<135;i++){
+            float x=R(i%5==0?0:1.38f,1.64f)*(i%2==0?1:-1);
+            V p=new V(x,.032f,R(1.61f,22.5f));
             V d=Rad()*R(.017f,.083f),v=V.Cross(Y,d)*.45f;
             Q(p-d,p+v,p+d,p-v,Leaf,R(.49f,.87f),R());
         }

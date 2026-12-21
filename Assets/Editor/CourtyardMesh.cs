@@ -7,12 +7,13 @@ using UnityEngine.Rendering;
 using static UnityEngine.Mathf;
 using V = UnityEngine.Vector3;
 
-[ScriptedImporter(5, "grove")]
+[ScriptedImporter(6, "grove")]
 public class CourtyardMesh : ScriptedImporter
 {
     public override void OnImportAsset(AssetImportContext ctx)
     {
         var part=Path.GetFileNameWithoutExtension(ctx.assetPath);
+        if(part=="Terrace")ctx.DependsOnSourceAsset(Vale.Paving);
         Mesh m=new Vale(int.Parse(File.ReadAllText(ctx.assetPath))).Build(part);
         ctx.AddObjectToAsset("mesh",m);
         ctx.SetMainObject(m);
@@ -31,7 +32,7 @@ internal sealed partial class Vale
     static readonly V X=V.right,Y=V.up,Z=V.forward;
     const float Tau=PI*2;
     const int Block=10,Wall=11,Rock=12,Bark=13,Dirt=14,Gold=15,Wood=16,Cloth=17,
-        Leaf=18,Pine=19,Grass=20,Flower=21,Fire=22,Air=23,Water=24,Sky=25,Glass=26,Light=27;
+        Leaf=18,Pine=19,Grass=20,Flower=21,Fire=22,Air=23,Water=24,Sky=25,Glass=26,Light=27,Paver=29;
     public Vale(int seed){ random=new System.Random(seed); }
     float R(float lo=0,float hi=1)=>lo+(hi-lo)*(float)random.NextDouble();
     V Ring(float a)=>X*Sin(a)+Z*Cos(a);

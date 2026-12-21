@@ -96,13 +96,18 @@ Shader "Season/Courtyard"
         }
         Output normalVertex(Input v){return transformVertex(v,0);}
         Output waterImage(Input v){return transformVertex(v,1);}
+        float occluded(float2 uv,float height)
+        {
+            float2 z=tex2D(_Shade,uv).rg*20;
+            float2 shade=smoothstep(.10,.29,z-height);
+            return lerp(shade.x,shade.y,_Seasons.w);
+        }
         float sunExposure(float3 p)
         {
             float2 uv=(p.xz+float2(-.52,-.49)*p.y+float2(24,20))/48;
             if(any(uv<0)||any(uv>1))return .92;
             float2 u=float2(.00052,.00022),v=float2(-u.y,u.x);
-            float4 h=float4(tex2D(_Shade,uv+u).r,tex2D(_Shade,uv-u).r,tex2D(_Shade,uv+v).r,tex2D(_Shade,uv-v).r);
-            return 1-dot(smoothstep(.10,.29,h*20-p.y),.25);
+            return 1-.25*(occluded(uv+u,p.y)+occluded(uv-u,p.y)+occluded(uv+v,p.y)+occluded(uv-v,p.y));
         }
         float3 hazeColor()
         {
@@ -132,7 +137,7 @@ Shader "Season/Courtyard"
             int k=(int)round(i.data.x);
             float seed=i.data.y;
             bool reflected=i.data.w>.5;
-            if(reflected && (k>=24 || k<10 || p.y<-.164))discard;
+            if(reflected && ((k>=24 && k!=29) || k<10 || p.y<-.164))discard;
             if(k==14 && p.y<-.166)discard;
             float2 local=i.local;
             float x=abs(local.x*2-1);
@@ -144,9 +149,19 @@ Shader "Season/Courtyard"
                 clip(.74-.39*x-bristle+.87*step(x,.043));
             }
             if(k==18 && p.y>1){
-                clip(pow(saturate(4*local.y*(1-local.y)),.74)-x+.047*sin(local.y*62));
+                // Grow the silhouette from the base, staggered by branch.
+                float bud=smoothstep(.52*seed,.52*seed+.48,1-_Seasons.w);
+                clip(bud-.001);
+                float y=local.y/max(.001,bud);
+                clip(bud-local.y);
+                clip(bud*(pow(saturate(4*y*(1-y)),.74)+.047*sin(y*62))-x);
             }
-            if(k==23)clip(.28-length(local-.5));
+            if(k==23){
+                // Each quad keeps a fixed rank. Only the visibility threshold moves.
+                float coverage=1-.70*_Seasons.x-.77*_Seasons.y;
+                float radius=.28*smoothstep(-.025,.0,coverage-frac(seed*173.13));
+                clip(radius-length(local-.5));
+            }
             float3 eye=_WorldSpaceCameraPos;
             if(reflected)eye.y=-.34-eye.y;
             float3 view=normalize(eye-p);
@@ -178,8 +193,17 @@ Shader "Season/Courtyard"
                 lerp(float3(.777,.291,.025),float3(1.27,.854,.109),seed),
                 lerp(float3(.246,.294,.332),float3(.926,.95,1),seed));
             if(k<10){
+                if(k==8)clip(1-_Seasons.w-.01-.6*seed);
                 float3 miniature=k==8?leaves:float3(i.data.z,local);
                 return half4(GammaToLinearSpace(miniature*(.92+n.y*.18)),1);
+            }
+            if(k==29){
+                // Honed paving has broad veins and a much softer normal than broken masonry.
+                float2 stoneUV=uv*.34+float2(seed,frac(seed*7.2));
+                float3 stone=LinearToGammaSpace(tex2Dbias(_Stone,float4(stoneUV,0,2.1)).rgb);
+                float2 relief=tex2Dbias(_StoneN,float4(stoneUV,0,2.1)).xy-.5;
+                n=normalize(n+float3(relief.x,0,relief.y)*.19);
+                tint=float3(.444,.445,.439)+.31*(stone-.5)+.045*(noise(uv*1.6)-.5);
             }
             if(k<=17){
                 uv+=frac(seed*97.23)*.73;
@@ -195,11 +219,11 @@ Shader "Season/Courtyard"
                 }else{
                     source=tex2D(_Stone,uv*.49).rgb;grain=tex2D(_StoneN,uv*.49).xyz;
                 }
-                float2 bump=(grain.xy-.5)*1.83;
+                float2 bump=(grain.xy-.5)*(k==10?.78:1.83);
                 n=normalize(n+(floorPlane?float3(bump.x,0,bump.y):(a.x>a.z?float3(0,bump.y,bump.x):float3(bump,0))));
                 float gray=dot(LinearToGammaSpace(source),float3(.31,.58,.11));
                 tint=lerp(gray.xxx,LinearToGammaSpace(source),.45);
-                if(k==10)tint=pow(saturate(tint),1.37)*.92;
+                if(k==10)tint=lerp(float3(.39,.372,.35),pow(saturate(tint),1.37)*.92,.62);
                 if(k==11)tint*=.86;
                 if(k==12)tint*=float3(.81,.83,.85);
                 if(k==13)tint*=float3(.72,.61,.52);
@@ -214,10 +238,11 @@ Shader "Season/Courtyard"
             if(k==20)tint=year(float3(.456,.417,.273),float3(.24,.359,.185),float3(.938,.639,.164),float3(.53,.57,.583))*(.7+.49*seed);
             if(k==21)tint=year(float3(1.08,.063,.029),float3(.406,.517,.93),float3(1.14,.736,.153),float3(1,.88,.77));
             float snow=_Seasons.w*smoothstep(-.03,.64,n.y+.34*noise(p.xz*7))*smoothstep(.3,1.6,p.z);
-            if((k<=14 || k==19 || k==20) && k!=13)tint=lerp(tint,float3(.862,.9,.948),snow*.94);
+            if((k<=14 || k==29 || k==19 || k==20) && k!=13)tint=lerp(tint,float3(.862,.9,.948),snow*.94);
+            if(k==29)tint*=1-.16*snow;
             float3 sun=normalize(float3(.52,1,.49));
             float nd=saturate(dot(n,sun));
-            if(k>=18)nd=.32+.56*abs(dot(n,sun));
+            if(k>=18 && k!=29)nd=.32+.56*abs(dot(n,sun));
             float outside=smoothstep(-4.6,1.8,p.z);
             float3 ambient=year(float3(.557,.583,.65),float3(.279,.323,.47),float3(.603,.52,.449),float3(.648,.717,.85));
             ambient*=.49+.51*outside;

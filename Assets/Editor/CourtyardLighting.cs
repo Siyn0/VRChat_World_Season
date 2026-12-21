@@ -42,7 +42,9 @@ public static class CourtyardLighting
     public static void Bake()
     {
         EditorSceneManager.OpenScene("Assets/Season/Scenes/Season.unity");
+        // Separate leaf and permanent depths so branches still cast shadows in winter.
         var depth=new float[Size*Size];
+        var canopy=new float[Size*Size];
         foreach(var mf in GameObject.Find("Season Courtyard").GetComponentsInChildren<MeshFilter>())
         {
             if(mf.name=="Petals" || mf.name=="Tarn" || mf.name=="Understory")continue;
@@ -51,11 +53,15 @@ public static class CourtyardLighting
             var idx=mesh.triangles;
             for(int i=0;i<p.Length;i++)p[i]=Project(mf.transform.TransformPoint(p[i]));
             var uv=mesh.uv;
-            for(int i=0;i<idx.Length;i+=3)if(uv[idx[i]].x!=25)Raster(depth,p[idx[i]],p[idx[i+1]],p[idx[i+2]]);
+            for(int i=0;i<idx.Length;i+=3){
+                float k=uv[idx[i]].x;
+                if(k!=25)Raster(k==18?canopy:depth,p[idx[i]],p[idx[i+1]],p[idx[i+2]]);
+            }
         }
         var px=new Color32[Size*Size];
+        byte Encode(float h)=>(byte)Clamp(RoundToInt(h*12.75f),0,255);
         for(int i=0;i<px.Length;i++)
-            px[i]=new Color32((byte)Clamp(RoundToInt(depth[i]*12.75f),0,255),0,0,255);
+            px[i]=new Color32(Encode(Max(depth[i],canopy[i])),Encode(depth[i]),0,255);
         var tex=new Texture2D(Size,Size,TextureFormat.RGB24,false,true);
         tex.SetPixels32(px); tex.Apply();
         File.WriteAllBytes(Path,tex.EncodeToPNG());
@@ -68,7 +74,7 @@ public static class CourtyardLighting
         imp.textureCompression=TextureImporterCompression.Uncompressed;
         var platform=imp.GetPlatformTextureSettings("Standalone");
         platform.overridden=true;
-        platform.format=TextureImporterFormat.R8;
+        platform.format=TextureImporterFormat.RG16;
         imp.SetPlatformTextureSettings(platform);
         imp.SaveAndReimport();
         var mat=AssetDatabase.LoadAssetAtPath<Material>("Assets/Season/Garden/Season.mat");
