@@ -136,3 +136,21 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# VRChat SDK packages are restored from Packages/vpm-manifest.json.
+/Packages/com.vrchat.*/
+!/Packages/com.vrchat.core.vpm-resolver/
+
+# Legacy SDK installations
+/Assets/VRCSDK/
+/Assets/VRCSDK.meta
+/Assets/Udon/
+/Assets/Udon.meta
+/Assets/UdonSharp/
+/Assets/UdonSharp.meta
+
+# Udon program cache generated on import
+/Assets/SerializedUdonPrograms/
+/Assets/SerializedUdonPrograms.meta
+/ClientSimStorage/
+/.vscode/
