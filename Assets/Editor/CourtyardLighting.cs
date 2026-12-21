@@ -81,7 +81,7 @@ public static class CourtyardLighting
     }
     public static void Export()
     {
-        SeasonStage.Preview();
+        Bake();
         EditorSceneManager.OpenScene("Assets/Season/Scenes/Season.unity");
         EnvConfig.ConfigurePlayerSettings();
         VRC_SdkBuilder.shouldBuildUnityPackage=false;

@@ -37,6 +37,7 @@ Shader "Season/Courtyard"
             float3 p:TEXCOORD0;
             float3 n:TEXCOORD1;
             float4 data:TEXCOORD2;
+            float2 local:TEXCOORD3;
             UNITY_VERTEX_OUTPUT_STEREO
         };
         float3 year(float3 a,float3 b,float3 c,float3 d)
@@ -85,6 +86,7 @@ Shader "Season/Courtyard"
             o.n=UnityObjectToWorldNormal(v.n);
             o.data=float4(k,id,v.color.r,mirror);
             o.p=p;
+            o.local=v.color.gb;
             if(mirror>0){
                 p.y=-.34-p.y;
                 p.xz+=.028*sin(p.xz*26+t*1.7+p.y*33);
@@ -104,7 +106,7 @@ Shader "Season/Courtyard"
         }
         float3 hazeColor()
         {
-            return year(float3(.77,.767,.771),float3(.232,.247,.42),float3(.985,.812,.546),float3(.738,.806,.87));
+            return year(float3(.77,.767,.771),float3(.247,.262,.428),float3(.985,.812,.546),float3(.738,.806,.87));
         }
         float3 skyColor(float3 ray)
         {
@@ -116,9 +118,9 @@ Shader "Season/Courtyard"
             float3 sky=lerp(hazeColor(),top,smoothstep(-.07,.85,ray.y));
             sky+=year(float3(.85,.798,.753),float3(.45,.315,.65),float3(1,.711,.21),float3(.65,.8,1))*(f-.47)*.9;
             sky+=float3(1,.82,.51)*(.42*exp(-sun*4)+.86*exp(-sun*34))*saturate(1.9-w*2.15)*(1-_Seasons.y);
-            float2 starUV=ray.xy*460/(.44+abs(ray.z));
+            float2 starUV=ray.xy*355/(.44+abs(ray.z));
             float b=hash(floor(starUV));
-            float star=smoothstep(.974,1,b)*(1-smoothstep(.024,.31,length(frac(starUV)-.5)));
+            float star=smoothstep(.958,1,b)*(1-smoothstep(.024,.31,length(frac(starUV)-.5)));
             float nebula=pow(saturate(1-abs(ray.y-.35-ray.x*.43)*1.88),3);
             sky+=_Seasons.y*(star*1.28+float3(.66,.46,.9)*nebula*smoothstep(.21,.84,w));
             return max(.012,sky);
@@ -130,23 +132,38 @@ Shader "Season/Courtyard"
             int k=(int)round(i.data.x);
             float seed=i.data.y;
             bool reflected=i.data.w>.5;
-            if(reflected && (k==24 || k<10 || (p.y<-.164 && k!=25)))discard;
+            if(reflected && (k>=24 || k<10 || p.y<-.164))discard;
             if(k==14 && p.y<-.166)discard;
+            float2 local=i.local;
+            float x=abs(local.x*2-1);
+            if(k==19){
+                float u=local.y-x*.24;
+                float bristle=frac(u*21+seed*37);
+                float edge=(.66+.34*hash(float2(seed,floor(u*21))))*(1-.74*local.y);
+                clip(edge-x);
+                clip(.74-.39*x-bristle+.87*step(x,.043));
+            }
+            if(k==18 && p.y>1){
+                clip(pow(saturate(4*local.y*(1-local.y)),.74)-x+.047*sin(local.y*62));
+            }
+            if(k==23)clip(.28-length(local-.5));
             float3 eye=_WorldSpaceCameraPos;
             if(reflected)eye.y=-.34-eye.y;
             float3 view=normalize(eye-p);
             float dist=length(eye-p);
             float3 haze=hazeColor();
-            if(k==25)return half4(GammaToLinearSpace(skyColor(-view)),1);
+            // The lower hemisphere supplies open water's sky reflection. A second
+            // mirrored skydome would overlap the upper hemisphere at grazing angles.
+            if(k==25)return half4(GammaToLinearSpace(skyColor(float3(-view.x,abs(view.y),-view.z))),1);
             if(k==24){
                 float2 uv=p.xz;
                 float2 w=tex2D(_CliffN,uv*.098+float2(.007,.014)*_Time.y).xy
                     +tex2D(_StoneN,uv*.42-_Time.y*.023).yx-1;
-                float spark=pow(saturate(.86+dot(w,float2(.77,.46))),18);
+                float spark=pow(saturate(.81+dot(w,float2(.31,.29))),18);
                 float fresnel=pow(1-saturate(view.y),3);
                 float3 base=year(float3(.091,.154,.151),float3(.043,.086,.181),float3(.19,.193,.123),float3(.194,.285,.34));
                 base+=spark*.31+haze*(.073+.29*fresnel+.075*sin(uv.y*87+w.x*34));
-                return half4(GammaToLinearSpace(base),.72-.56*fresnel);
+                return half4(GammaToLinearSpace(base),.65-.53*fresnel);
             }
             float3 n=normalize(i.n+1e-6);
             if(dot(n,view)<0)n=-n;
@@ -156,12 +173,12 @@ Shader "Season/Courtyard"
             float3 tint=1;
             float3 grain=.5;
             float exposure=sunExposure(p);
-            float3 leaves=year(lerp(float3(.21,.159,.116),float3(.636,.42,.307),seed),
-                lerp(float3(.155,.295,.208),float3(.78,.663,.326),seed),
+            float3 leaves=year(lerp(float3(.16,.133,.124),float3(.736,.493,.382),seed),
+                lerp(float3(.18,.359,.24),float3(.802,.694,.394),seed),
                 lerp(float3(.777,.291,.025),float3(1.27,.854,.109),seed),
                 lerp(float3(.246,.294,.332),float3(.926,.95,1),seed));
             if(k<10){
-                float3 miniature=k==8?leaves:i.data.zzz*float3(.95,.73,.54);
+                float3 miniature=k==8?leaves:float3(i.data.z,local);
                 return half4(GammaToLinearSpace(miniature*(.92+n.y*.18)),1);
             }
             if(k<=17){
@@ -191,10 +208,11 @@ Shader "Season/Courtyard"
                 if(k==16)tint=(.36+gray)*float3(.37,.193,.092);
                 if(k==17)tint=(.37+gray)*float3(.484,.039,.046);
             }
-            if(k==18)tint=leaves;
+            if(k==18)tint=leaves*(.83+.13*local.y+.17*exp(-x*54));
+            if(k==28)tint=float3(.88,.747,.498);
             if(k==19)tint=float3(.14,.187,.159)*(.7+seed*.55);
-            if(k==20)tint=year(float3(.495,.448,.282),float3(.24,.359,.185),float3(.938,.639,.164),float3(.53,.57,.583))*(.7+.49*seed);
-            if(k==21)tint=year(float3(1.54,.065,.027),float3(.413,.517,1.27),float3(1.33,.651,.044),float3(1,.88,.77));
+            if(k==20)tint=year(float3(.456,.417,.273),float3(.24,.359,.185),float3(.938,.639,.164),float3(.53,.57,.583))*(.7+.49*seed);
+            if(k==21)tint=year(float3(1.08,.063,.029),float3(.406,.517,.93),float3(1.14,.736,.153),float3(1,.88,.77));
             float snow=_Seasons.w*smoothstep(-.03,.64,n.y+.34*noise(p.xz*7))*smoothstep(.3,1.6,p.z);
             if((k<=14 || k==19 || k==20) && k!=13)tint=lerp(tint,float3(.862,.9,.948),snow*.94);
             float3 sun=normalize(float3(.52,1,.49));
@@ -207,12 +225,26 @@ Shader "Season/Courtyard"
             float3 light=ambient*(.88+.16*n.y)+direct*(.092+.94*nd)*exposure;
             float3 spec=direct*pow(saturate(dot(normalize(view+sun),n)),k==15?24:49)*exposure*(k==15?.9:.165);
             float3 col=tint*light*i.data.z*1.21+spec;
+            if(k==15)col*=.67;
+            if(k==19)col*=.61+.65*local.y;
             if(p.z<5){
                 float3 lamps=float3(abs(p.x)-3.38,p.y-1.63,clamp(round((.18-p.z)/5.15),0,3)*5.15+p.z-.18);
-                float glow=1/(.257+dot(lamps,lamps));
+                float glow=1/(.64+dot(lamps,lamps));
                 float3 under=p-float3(0,4.9,-7.1);
                 glow+=4.6/(1+dot(under,under));
-                col+=float3(1,.515,.175)*tint*glow*.9;
+                col+=float3(1,.589,.261)*tint*glow*(k==15?.37:(k==28?.26:.88));
+                // Warm scatter around each aisle flame seen against the local stone.
+                if(!reflected){
+                    float halo=0;
+                    [unroll] for(int h=0;h<8;h++){
+                        float3 lightPos=float3(h%2==0?-3.38:3.38,1.795,.18-5.15*floor(h*.5));
+                        float3 delta=lightPos-eye;
+                        float along=clamp(dot(delta,-view),0,dist);
+                        float3 beam=delta+along*view;
+                        halo+=.038/(.037+dot(beam,beam));
+                    }
+                    col+=halo*float3(.52,.264,.074);
+                }
                 if(k==15)col+=float3(.125,.072,.027);
                 if(k==26){
                     float2 f=abs(frac(uv*float2(3,2.23))-.5);
@@ -220,9 +252,11 @@ Shader "Season/Courtyard"
                 }
             }
             if(k==22)col=float3(1.69,1.22,.55)*(.96+.04*sin(8*_Time.y+p.x*76));
-            if(k==23)col=year(float3(1.52,.254,.059),float3(.655,.846,1.41),float3(1,.71,.167),1.14);
-            if(k==21)col+=tint*.16;
-            float fog=1-exp(-max(0,dist-6)*(.017+.015*_Seasons.w+.012*noise(p.xz*.057)+.014*saturate(1-p.y*.18)));
+            if(k==23)col=year(float3(1.3,.326,.081),float3(.711,.865,1.27),float3(1,.791,.29),1.14)
+                *(1.16-.55*smoothstep(.13,.39,length(local-.5)));
+            if(k==21)col=col*.83+tint*.089;
+            float fog=1-exp(-max(0,dist-6)*(.014+.015*_Seasons.w+.012*noise(p.xz*.057)+.014*saturate(1-p.y*.18)));
+            fog*=lerp(.27,1,max(smoothstep(-6,3,p.z),smoothstep(16,30,dist)));
             col=lerp(col,haze,saturate(fog)*.94);
             if(reflected)col*=float3(.79,.843,.91);
             return half4(GammaToLinearSpace(max(col,0)),1);

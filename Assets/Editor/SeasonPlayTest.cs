@@ -80,6 +80,18 @@ public static class SeasonPlayTest
                 }
             }else if(step==5){
                 Verify(1);
+                player.TeleportTo(new Vector3(0,.2f,-8),Quaternion.identity);
+                until=Time.time+1.6f;
+            }else if(step==6){
+                Expect(Vector3.Distance(new Vector3(0,0,-8),player.GetPosition())<.23f,"hall floor");
+                player.TeleportTo(new Vector3(.7f,.37f,7),Quaternion.identity);
+                until=Time.time+1.6f;
+            }else if(step==7){
+                Expect(Vector3.Distance(new Vector3(.7f,0,7),player.GetPosition())<.23f,"causeway");
+                player.TeleportTo(new Vector3(-5.7f,.34f,8),Quaternion.identity);
+                until=Time.time+1.6f;
+            }else if(step==8){
+                Expect(Vector3.Distance(new Vector3(-5.7f,-.33f,8),player.GetPosition())<.23f,"wading");
                 player.TeleportTo(new Vector3(12,-6,0),Quaternion.identity);
                 until=Time.time+2;
             }else{

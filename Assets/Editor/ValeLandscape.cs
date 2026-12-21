@@ -10,7 +10,7 @@ internal sealed partial class Vale
         float a=Abs(x);
         float basin=Pow(Abs((a-5.7f)/3.79f),3)+Pow(Abs((z-8.45f)/5.57f),3);
         float margin=Clamp01((a-10.3f)*.25f)+Clamp01((z-22)*.15f);
-        float verge=SmoothStep(0,1,(a-1.45f)*1.5f);
+        float verge=SmoothStep(0,1,Max((a-1.45f)*1.5f,(z-23)*.43f));
         float n=(Noise(x*.63f,z*.51f)-.5f)*.245f+(Noise(x*.17f,z*.2f)-.5f)*.42f;
         float h=.007f+n+margin*(Noise(x*.167f,z*.13f)*3+.7f);
         h+=Clamp(z-24,0,22)*.27f+Clamp(a-14,0,18)*.21f;
@@ -49,7 +49,6 @@ internal sealed partial class Vale
     }
     void Land()
     {
-        int start=points.Count;
         const int cols=168;
         for(int j=0;j<148;j++)for(int i=0;i<=cols;i++){
             float x=(i-84)*.258f,z=.81f+.26f*j;
@@ -80,6 +79,11 @@ internal sealed partial class Vale
             float r=R(.012f,.065f);
             Boulder(new V(p.x,.016f,p.z),new V(r,r*.62f,r),6);
         }
+        // Partially buried, weathered terminus beyond the walkable path.
+        for(int j=0;j<9;j++)
+            Brick(new V(0,.11f+j*.167f,23.21f+j*.53f),5.7f-.24f*j,.31f,1.19f,Block,.79f);
+        foreach(int side in new[]{-1,1})Column(new V(2.85f*side,0,25),3.81f,.42f,false);
+        Arch(new V(0,3.81f,25),X,4.9f,3.72f,.68f,.92f);
         for(int i=0;i<66;i++){
             float x=R(3.6f,8.5f)*(i%2==0?1:-1),z=R(4.16f,12);
             if(Height(x,z)>-.21f)continue;
@@ -111,10 +115,10 @@ internal sealed partial class Vale
             Pipe(a,b,.008f,.001f,Bark,3,1,false);
             for(int m=0;m<19;m++){
                 V center=a+limb*R(.16f,1.22f)+Rad()*R(.04f,.23f)+Y*R(-.18f,.18f);
-                float size=R(.053f,.157f);
+                float size=R(.048f,.139f);
                 V axis=Rad()*size+Y*R(-.077f,.053f);
                 V across=V.Cross(axis,Y)*R(.32f,.66f)+Y*size*R(-.33f,.42f);
-                Q(center-axis,center+across,center+axis,center-across,Leaf,R(.72f,1.2f),Clamp01(mood+R(-.23f,.28f)));
+                Spray(center-axis-across,center-axis+across,center+axis+across,center+axis-across,Leaf,R(.72f,1.2f),Clamp01(mood+R(-.23f,.28f)));
             }
         }
     }
@@ -153,8 +157,8 @@ internal sealed partial class Vale
                 V q=V.Lerp(a,b,m/(float)sprays);
                 float w=h*(1-t*.71f)*(.046f-.027f*m/sprays);
                 V tip=q+f*w*1.35f+Y*w*R(.3f,1.86f);
-                F(q-side*w,q+side*w,tip,Pine,R(.49f,1.17f),seed);
-                F(q-f*w,q+f*w*1.43f,tip+side*R(-w,w),Pine,R(.74f,1.2f),seed);
+                Spray(q-side*w,q+side*w,tip+side*w*.76f,tip-side*w*.76f,Pine,R(.49f,1.17f),seed);
+                V peak=tip+side*R(-w,w); Spray(q-f*w,q+f*w,peak+f*w*.64f,peak-f*w*.64f,Pine,R(.74f,1.2f),seed);
             }
         }
     }
@@ -167,8 +171,8 @@ internal sealed partial class Vale
         for(int j=0;j<8;j++)Ash(Base(R(5.37f,14.51f)*(j%2==0?1:-1),R(20,29)),R(5.95f,10.21f),2);
         for(int i=0;i<126;i++){
             float x=R(12,24)*(i%2==0?1:-1),z=R(1,37);
-            if(i>90){x=R(-18,18);z=R(27,41);}
-            Fir(Base(x,z)-Y*.17f,R(4,14),i%4==0?64:35);
+            if(i>90){x=R(-18,18);z=R(27,37);}
+            Fir(Base(x,z)-Y*.64f,R(4,14),i%4==0?64:35);
         }
     }
     void Lily(V p,float h,float hue)
@@ -177,12 +181,16 @@ internal sealed partial class Vale
         Pipe(p,top,.006f,.003f,Grass,4,.74f,false);
         for(int j=0;j<10;j++){
             V d=Ring(j*Tau/10+hue*2),v=V.Cross(Y,d);
-            V q=top+d*.054f+Y*.061f;
-            V end=top+d*R(.09f,.132f)+Y*R(-.015f,.076f);
-            V a=q-v*.023f,b=q+v*.023f;
-            F(top,a,b,Flower,R(.72f,1.1f),hue);
-            F(a,b,end,Flower,R(.95f,1.2f),hue);
-            V stamen=top+d*.063f+Y*R(.085f,.158f);
+            float length=R(.079f,.138f), arch=R(.04f,.089f), droop=R(-.046f,.037f), warmth=R(.64f,1.12f);
+            V a=top,b=top;
+            for(int k=1;k<=7;k++){
+                float t=k/7f;
+                V q=top+d*length*t+Y*(Sin(PI*.87f*t)*arch+droop*t)+v*.019f*Sin(5*t);
+                V span=(v+.39f*Y*Sin(t*7+j))*(.002f+.014f*Sin(t*PI));
+                Q(a,b,q+span,q-span,Flower,warmth*(.68f+.4f*t),hue);
+                a=q-span;b=q+span;
+            }
+            V stamen=top+d*.082f+Y*R(.085f,.158f);
             F(top-v*.0025f,top+v*.0025f,stamen,Flower,1.2f,hue);
         }
     }
@@ -197,14 +205,14 @@ internal sealed partial class Vale
             int blades=j<6410?11:5;
             for(int i=0;i<blades;i++){
                 V q=p+Rad()*R(.025f,.22f)-Y*.049f,d=Rad();
-                V w=V.Cross(d,Y)*R(.008f,.025f);
+                V w=V.Cross(d,Y)*R(.0045f,.013f);
                 V e=q+Y*h*R(.39f,1.14f)+d*R(.04f,.27f);
                 V bend=V.Lerp(q,e,.62f)+Y*.046f;
                 float hue=R(.55f,1.09f);
                 Q(q-w,q+w,bend+w*.62f,bend-w*.62f,Grass,hue*.76f,f);
                 F(bend-w*.62f,bend+w*.62f,e,Grass,hue*1.12f,f);
             }
-            if(f>.52f && j<3820)Lily(p,h+.127f,f);
+            if(f>.46f && j<4480)Lily(p,h+.127f,f);
         }
         for(int i=0;i<702;i++){
             V p=new V(R(-1.88f,1.88f),R(.033f,.058f),R(1.61f,24));
@@ -216,8 +224,8 @@ internal sealed partial class Vale
     {
         for(int i=0;i<1760;i++){
             V p=new V(R(-14,14),-.16f,R(1.64f,27));
-            V d=Rad()*R(.007f,.029f),v=Y*d.magnitude;
-            Q(p-d,p+v,p+d,p-v,Air,R(.72f,1.17f),R());
+            V d=Rad()*R(.008f,.033f),v=Y*d.magnitude;
+            Spray(p-d-v,p+d-v,p+d+v,p-d+v,Air,R(.72f,1.17f),R());
         }
     }
     void Vista()
@@ -241,7 +249,7 @@ internal sealed partial class Vale
             Boulder(new V(x,0,d),new V(r,R(2,11),r),24);
         }
         for(int i=-5;i<=5;i++){
-            V p=new V(10*i+2,.31f,33+1.61f*i);
+            V p=new V(10*i+6,.31f,33+1.61f*i);
             float height=i==-1?11.8f:20.67f;
             Brick(p+Y*(height/2),3.18f,height,3.18f,Wall);
             for(int k=1;k<=height/3.8f;k++)

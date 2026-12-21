@@ -89,17 +89,60 @@ internal sealed partial class Vale
                 }
             }
             for(int j=0;j<24;j++){
-                float a=j*PI/48,b=(j+1)*PI/48;
+                float a=j*1.363f/24,b=(j+1)*1.363f/24;
                 V Vault(float t)=>new V(s*(5.824f*Cos(t)-1.202f),5.32f+6.28f*Sin(t),0);
                 V m=Vault(a),n=Vault(b);
                 Q(m+Z*.82f,n+Z*.82f,n-Z*15.14f,m-Z*15.14f,Wall,.76f);
                 Pipe(m+Z*.73f,n+Z*.73f,.19f,.19f,Block,9);
             }
             Brick(new V(s*7.78f,9.96f,-7),6.56f,.46f,16,Wall);
-            Brick(new V(s*7.46f,10.79f,-7),6.9f,1.82f,16,Wall);
+            Brick(new V(s*7.46f,10.63f,-7),6.9f,1.36f,16,Wall);
             Brick(new V(s*4.52f,7.43f,-7),.43f,5,15.36f,Wall);
         }
         Brick(new V(0,5.9f,-15.42f),22.6f,11.85f,.72f,Wall);
+        // Crenellated side galleries, articulated gable and four buttress pinnacles.
+        foreach(int s in new[]{-1,1}){
+            foreach(float y in new[]{9.93f,10.12f,11.27f})
+                Brick(new V(s*7.54f,y,1.15f),6.95f,.16f,.45f,Block,.9f);
+            for(int j=0;j<13;j++){
+                V c=new V(s*(4.78f+j*.49f),10.21f,1.14f);
+                Pipe(c,c+Y*.84f,.071f,.068f,Block);
+                Arch(c+X*(s*.245f)+Y*.622f,X,.43f,.354f,.092f,.198f,6);
+                if(j%2==0)Brick(c+Y*1.45f,.57f,.53f,.53f,Block);
+            }
+            foreach(float offset in new[]{4.54f,10.74f}){
+                V p=new V(s*offset,5.36f,1.14f);
+                Brick(p+Y*3.2f,1.08f,6.4f,1.07f,Wall);
+                foreach(float y in new[]{.21f,1,4.41f,6.25f,6.48f})
+                    Brick(p+Y*y,1.46f,.204f,1.42f);
+                for(int j=0;j<8;j++){
+                    V d=Ring(j*PI/4);
+                    V corner=p+.568f*d;
+                    Pipe(corner,corner+Y*7.65f,.139f,.102f,Block,12);
+                    Pipe(corner+Y*7.59f,corner+Y*8.77f,.173f,.004f,Block);
+                }
+                Pipe(p+6.49f*Y,p+7.92f*Y,.65f,.54f,Wall,12);
+                Pipe(p+7.87f*Y,p+Y*(offset>6?11.42f:10.42f),.73f,.011f,Block,12);
+                for(int j=0;j<3;j++)Disk(p+Z*.548f+Y*(1.61f+j*1.02f),X,Y,.28f,.346f,32,Gold,.57f);
+            }
+            for(int j=0;j<22;j++){
+                float a=j/22f,b=(j+1)/22f;
+                V Ridge(float t)=>new V(s*t*4.52f,13.56f-t*2.09f,1.04f);
+                float Floor(float t)=>5.32f+Sqrt(Max(0,6.12f*6.12f-Pow(t*4.52f+1.824f,2)));
+                V lhs=Ridge(a),rhs=Ridge(b);
+                Q(lhs,rhs,new V(rhs.x,Floor(b),1.04f),new V(lhs.x,Floor(a),1.04f),Wall,.83f);
+                Pipe(lhs,rhs,.167f,.167f,Block);
+                if(j%2==0)Pipe(lhs,lhs+Y*.45f,.116f,.013f,Block);
+                Q(lhs,rhs,rhs-Z*16.18f,lhs-Z*16.18f,Block,.68f);
+            }
+        }
+        V medallion=new V(0,12.21f,1.093f);
+        Disk(medallion,X,Y,0,.81f,56,Glass);
+        Disk(medallion+Z*.018f,X,Y,.77f,.901f,56,Gold);
+        for(int i=0;i<8;i++){
+            V d=X*Cos(i*PI/4)+Y*Sin(i*PI/4);
+            Disk(medallion+d*.51f+Z*.025f,X,Y,.156f,.192f,28,Gold);
+        }
         // Rear rose window. Radial bronze tracery encloses a four-season sun.
         V rose=new V(0,6.01f,-15.018f);
         Disk(rose,X,Y,0,3.41f,128,Glass);
@@ -130,7 +173,7 @@ internal sealed partial class Vale
     }
     void Candle(V p,float h,float r)
     {
-        Pipe(p,p+h*Y,r,r*.94f,Block,10,1.2f);
+        Pipe(p,p+h*Y,r,r*.94f,28,10,1.2f);
         V q=p+h*Y;
         Pipe(q,q+.055f*Y,.012f,.028f,Fire,6);
         Pipe(q+.055f*Y,q+.147f*Y+.023f*X,.028f,.002f,Fire,6);

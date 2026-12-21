@@ -18,7 +18,6 @@ public static class SeasonStage
     const string ScenePath = "Assets/Season/Scenes/Season.unity";
     const string Dir = "Assets/Season/Garden/";
     static readonly string[] Marks = {"Spring","Summer","Autumn","Winter"};
-    static readonly string[] Hints = {"春分 · 樱花","夏至 · 青叶","秋分 · 红枫","冬至 · 初雪","暂停 / 继续四季循环","开关音乐 · 仅自己"};
     static Transform garden;
     static Transform Node(string name,Transform parent,V pos)
     {
@@ -40,7 +39,7 @@ public static class SeasonStage
     {
         Solid("Walkable terrace",new V(0,-.15f,-7.3f),new V(22,.3f,17.16f));
         Solid("Instrument table",new V(0,.413f,-.93f),new V(1.37f,.826f,.75f));
-        Solid("Gallery floor",new V(0,-.33f,12),new V(22,.5f,22.2f));
+        Solid("Gallery floor",new V(0,-.58f,12),new V(22,.5f,22.2f));
         Solid("Causeway",new V(0,-.042f,12),new V(3.87f,.14f,22.2f));
         Solid("Rear wall",new V(0,5,-15.36f),new V(22,10,.83f));
         Solid("Distant ruins",new V(0,4,22.6f),new V(22,10,.35f));
@@ -131,6 +130,15 @@ public static class SeasonStage
         if(!EditorSceneManager.SaveScene(scene))throw new Exception("Scene save failed");
         CourtyardLighting.Bake();
     }
+    public static void Rebuild()
+    {
+        var scene=EditorSceneManager.OpenScene(ScenePath);
+        var floor=GameObject.Find("Gallery floor");
+        if(!floor)throw new Exception("Expected the open gallery");
+        floor.transform.localPosition=new V(0,-.58f,12);
+        if(!EditorSceneManager.SaveScene(scene))throw new Exception("Scene save failed");
+        CourtyardLighting.Bake();
+    }
     public static void Preview()
     {
         EditorSceneManager.OpenScene(ScenePath);
@@ -138,6 +146,14 @@ public static class SeasonStage
         Physics.SyncTransforms();
         if(!Physics.Raycast(descriptor.spawns[0].position,V.down,out var hit,.25f) || hit.collider.name!="Walkable terrace")
             throw new Exception("Unsafe spawn");
+        foreach(float x in new[]{-1.1f,1.1f})
+            for(float d=-14;d<22;d+=.33f){
+                if(!Physics.Raycast(new V(x,.7f,d),V.down,out var stone,1f) || Mathf.Abs(stone.point.y)>.19f)
+                    throw new Exception("Unsafe gallery path "+x+" "+d);
+                if(Physics.CheckSphere(new V(x,1.32f,d),.24f))
+                    throw new Exception("Blocked gallery path "+x+" "+d);
+            }
+        Debug.Log("SEASON two walk lanes clear");
         var clock=Object.FindObjectOfType<SeasonClock>();
         if(!clock || !clock.paper || !clock.music.clip || clock.gears.Any(g=>!g) || clock.seasonalMeshes.Length!=9)
             throw new Exception("Clock references");
@@ -180,9 +196,9 @@ public static class SeasonStage
             Object.DestroyImmediate(tex);
         }
         Shot("Arrival",new V(0,1.56f,-3),new V(0,2.38f,3),68);
-        Shot("Hall",new V(-2.75f,1.62f,-1.61f),new V(.36f,3.63f,-10),76);
+        Shot("Hall",new V(-2.42f,1.63f,-1.18f),new V(.36f,4.41f,-10),80);
         Shot("Portico",new V(1.4f,1.7f,-12.85f),new V(0,3.64f,.18f),72);
-        Shot("Facade",new V(.57f,1.5f,14.61f),new V(0,4.45f,0),61);
+        Shot("Facade",new V(.15f,1.5f,13.52f),new V(0,6.05f,0),77);
         Shot("Dial",new V(.18f,1.44f,-1.72f),new V(-.13f,1.06f,-.93f),46);
         for(int i=0;i<4;i++){
             var w=Vector4.zero; w[i]=1; temp.SetVector("_Seasons",w);
@@ -191,6 +207,7 @@ public static class SeasonStage
             Shot(Marks[i],new V(-6.65f,1.6f,2.42f),new V(1.26f,3.11f,16.71f),64);
             Shot(Marks[i]+"Walk",new V(.62f,1.49f,2.23f),new V(.5f,3.52f,16.8f),69);
             if(i==2)Shot("AutumnHall",new V(0,1.68f,-6.12f),new V(0,3.51f,6),69);
+            if(i==1)Shot("Starlight",new V(4.32f,1.28f,4.7f),new V(-3.38f,5.21f,15.74f),77);
         }
         cam.targetTexture=null;
         rt.Release();

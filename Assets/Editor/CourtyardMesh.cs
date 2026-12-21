@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using static UnityEngine.Mathf;
 using V = UnityEngine.Vector3;
 
-[ScriptedImporter(3, "grove")]
+[ScriptedImporter(5, "grove")]
 public class CourtyardMesh : ScriptedImporter
 {
     public override void OnImportAsset(AssetImportContext ctx)
@@ -54,6 +54,16 @@ internal sealed partial class Vale
         Vertex(b,n,k,tone,seed);Vertex(c,n,k,tone,seed);
         Tri(start,start+1,start+2);
         if(d.HasValue)Tri(start,start+2,Vertex(d.Value,n,k,tone,seed));
+    }
+    void Spray(V a,V b,V c,V d,int k,float tone,float seed)
+    {
+        Q(a,b,c,d,k,tone,seed);
+        int id=points.Count-4;
+        byte lum=colors[id].r;
+        colors[id]=new Color32(lum,0,0,255);
+        colors[id+1]=new Color32(lum,255,0,255);
+        colors[id+2]=new Color32(lum,255,255,255);
+        colors[id+3]=new Color32(lum,0,255,255);
     }
     void Q(V a,V b,V c,V d,int k,float tone=1,float seed=0)=>F(a,b,c,k,tone,seed,d);
     // A beveled masonry unit, with cut corners and a recessed foot.
