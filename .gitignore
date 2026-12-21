@@ -154,3 +154,7 @@ crashlytics-build.properties
 /Assets/SerializedUdonPrograms.meta
 /ClientSimStorage/
 /.vscode/
+
+# Arachne working locks and Blender backup copies
+/ArtSource/**/*.json.lock
+/ArtSource/**/*.blend[0-9]*
