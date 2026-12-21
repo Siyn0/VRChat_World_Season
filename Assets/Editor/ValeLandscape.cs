@@ -1,0 +1,270 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+using V = UnityEngine.Vector3;
+
+internal sealed partial class Vale
+{
+    // The reflecting pools are depressions in the bank, with an uninterrupted causeway.
+    float Height(float x,float z)
+    {
+        float a=Abs(x);
+        float basin=Pow(Abs((a-5.7f)/3.79f),3)+Pow(Abs((z-8.45f)/5.57f),3);
+        float margin=Clamp01((a-10.3f)*.25f)+Clamp01((z-22)*.15f);
+        float verge=SmoothStep(0,1,(a-1.45f)*1.5f);
+        float n=(Noise(x*.63f,z*.51f)-.5f)*.245f+(Noise(x*.17f,z*.2f)-.5f)*.42f;
+        float h=.007f+n+margin*(Noise(x*.167f,z*.13f)*3+.7f);
+        h+=Clamp(z-24,0,22)*.27f+Clamp(a-14,0,18)*.21f;
+        h-=.63f*Clamp01(1.2f-basin);
+        return Lerp(-.093f,h,verge);
+    }
+    V Base(float x,float z)=>new V(x,Height(x,z),z);
+    void Boulder(V p,V size,int n,float sharp=1)
+    {
+        float seed=R(3,98),tone=R(.68f,1.12f);
+        V tilt=new V(R(-.23f,.23f),0,R(-.17f,.17f));
+        int start=points.Count;
+        int bands=n/2;
+        for(int j=0;j<=bands;j++){
+            float b=PI*(j/(float)bands-.5f);
+            for(int i=0;i<=n;i++){
+                V radial=Ring(i*Tau/n);
+                V d=radial*Cos(b)+Y*Sin(b);
+                float Fracture(float f)=>Noise(seed+(d.x+d.y*.67f)*f,(d.z+d.y*.74f)*f)-.5f;
+                float scale=.9f+sharp*(Fracture(2)*.49f+Fracture(6)*.216f+Fracture(14)*.104f);
+                V q=d*scale;
+                q.y=Sign(q.y)*Pow(Abs(q.y),.74f);
+                q+=tilt*q.y;
+                int id=Vertex(p+V.Scale(q,size),d,Rock,tone*(.92f+.17f*d.y+.13f*Fracture(14)),seed);
+                if(i==0||j==0)continue;
+                Tri(id-n-2,id-n-1,id);Tri(id-n-2,id,id-1);
+            }
+        }
+        // Average incident normal vectors to keep ridges legible without hard facets.
+        for(int j=1;j<bands;j++)for(int i=0;i<=n;i++){
+            int id=start+j*(n+1)+i;
+            V dx=points[i==n?id-n+1:id+1]-points[i==0?id+n-1:id-1];
+            V dy=points[id+n+1]-points[id-n-1];
+            normals[id]=V.Cross(dx,dy).normalized;
+        }
+    }
+    void Land()
+    {
+        int start=points.Count;
+        const int cols=168;
+        for(int j=0;j<148;j++)for(int i=0;i<=cols;i++){
+            float x=(i-84)*.258f,z=.81f+.26f*j;
+            V p=Base(x,z);
+            V dx=Base(x+.04f,z)-p,dz=Base(x,z+.04f)-p;
+            int id=Vertex(p,V.Cross(dz,dx).normalized,Dirt,R(.89f,1.02f),0);
+            if(i==0||j==0)continue;
+            Tri(id-cols-2,id-1,id);Tri(id-cols-2,id,id-cols-1);
+        }
+        for(int j=0;j<27;j++){
+            float d=1.735f+j*.918f;
+            for(int i=-2;i<=2;i++){
+                float w=R(.58f,.7f);
+                Brick(new V(i*.68f,R(-.136f,-.086f),d+R(-.036f,.036f)),w,.226f,R(.84f,.928f),Block,R(.8f,1.2f),R(-.053f,.053f),R(.023f,.072f));
+            }
+            foreach(int s in new[]{-1,1})
+                Brick(new V(1.82f*s,R(-.122f,-.06f),d),.24f,.244f,.89f,Block,R(.6f,.93f),R(-.057f,.057f));
+        }
+        for(int i=0;i<470;i++){
+            V p=Base(R(2.05f,16)*(i%2==0?1:-1),R(1.65f,25));
+            if(p.y<-.27f)continue;
+            float r=R(.057f,.48f);
+            if(Abs(p.x)>9.9f && i%3==0)r=R(.55f,2.01f);
+            Boulder(p,new V(r,r*R(.51f,1.17f),r*R(.74f,1.38f)),r>.5f?18:10);
+        }
+        for(int i=0;i<480;i++){
+            V p=Base(R(-1.8f,1.8f),R(2,24));
+            float r=R(.012f,.065f);
+            Boulder(new V(p.x,.016f,p.z),new V(r,r*.62f,r),6);
+        }
+        for(int i=0;i<66;i++){
+            float x=R(3.6f,8.5f)*(i%2==0?1:-1),z=R(4.16f,12);
+            if(Height(x,z)>-.21f)continue;
+            for(int j=0;j<4;j++){
+                V p=new V(x,-.163f+R(.001f,.006f),z)+Rad()*R(.01f,.35f);
+                float r=R(.037f,.132f);
+                for(int m=0;m<14;m++)F(p,p+Ring(m*Tau/15)*r,p+Ring((m+1)*Tau/15)*r,Grass,R(.68f,.85f),.5f);
+            }
+        }
+    }
+    void Twig(V p,V dir,float len,float r,int order,int max)
+    {
+        V mid=p+dir*len*.57f+Rad()*len*.073f;
+        V tip=mid+dir*len*.45f+Rad()*len*.125f+Y*len*.053f;
+        Pipe(p-dir*r*.28f,mid,r,r*.74f,Bark,order<2?14:5,.98f,false);
+        Pipe(mid-dir*r*.21f,tip,r*.78f,r*.51f,Bark,order<2?14:5,1,false);
+        if(order<max){
+            float rot=R(0,Tau);
+            for(int i=0;i<3;i++){
+                V q=(dir*.66f+Ring(rot+2.095f*i)*R(.48f,1.04f)+Y*R(-.21f,.64f)).normalized;
+                Twig(i==0?mid:tip,q,len*R(.53f,.81f),r*.542f,order+1,max);
+            }
+            return;
+        }
+        float mood=R(.12f,.85f);
+        for(int j=0;j<6;j++){
+            V limb=Rad()*R(.21f,.62f)+Y*R(-.45f,.66f);
+            V a=V.Lerp(mid,tip,R(.25f,1)),b=a+limb;
+            Pipe(a,b,.008f,.001f,Bark,3,1,false);
+            for(int m=0;m<19;m++){
+                V center=a+limb*R(.16f,1.22f)+Rad()*R(.04f,.23f)+Y*R(-.18f,.18f);
+                float size=R(.053f,.157f);
+                V axis=Rad()*size+Y*R(-.077f,.053f);
+                V across=V.Cross(axis,Y)*R(.32f,.66f)+Y*size*R(-.33f,.42f);
+                Q(center-axis,center+across,center+axis,center-across,Leaf,R(.72f,1.2f),Clamp01(mood+R(-.23f,.28f)));
+            }
+        }
+    }
+    void Ash(V p,float h,int depth)
+    {
+        float r=h*.057f;
+        V last=p-Y*.32f;
+        float yaw=R(0,Tau);
+        for(int i=0;i<10;i++){
+            V q=p+Y*(h*(i+1)*.093f)+Ring(yaw+i*.62f)*h*.045f;
+            float w=r*(1-i*.089f);
+            Pipe(last-Y*w*.14f,q,w*1.11f,w*.91f,Bark,18);
+            if(i>1){
+                V dir=(Ring(i*2.4f+yaw)+Y*R(.21f,1.25f)).normalized;
+                Twig(q,dir,h*R(.13f,.23f)*(1.13f-i*.046f),w*.52f,0,depth);
+            }
+            last=q;
+        }
+        for(int j=0;j<11;j++){
+            V d=Ring(j*Tau/11);
+            Pipe(p+Y*r*1.6f,p+d*r*3.73f-Y*.06f,r*.54f,.043f,Bark,9);
+        }
+    }
+    void Fir(V p,float h,int level)
+    {
+        Pipe(p,p+h*Y,.018f*h,.005f,Bark,8,.69f);
+        float seed=R();
+        for(int j=0;j<level;j++){
+            float t=j/(float)level;
+            V a=p+Y*h*(.115f+.88f*t);
+            V f=Ring(j*2.4f+seed*Tau);
+            V b=a+h*(f*R(.107f,.177f)*(1-t*.88f)-Y*R(.008f,.045f));
+            V side=V.Cross(Y,f);
+            int sprays=level>45?9:4;
+            for(int m=0;m<sprays;m++){
+                V q=V.Lerp(a,b,m/(float)sprays);
+                float w=h*(1-t*.71f)*(.046f-.027f*m/sprays);
+                V tip=q+f*w*1.35f+Y*w*R(.3f,1.86f);
+                F(q-side*w,q+side*w,tip,Pine,R(.49f,1.17f),seed);
+                F(q-f*w,q+f*w*1.43f,tip+side*R(-w,w),Pine,R(.74f,1.2f),seed);
+            }
+        }
+    }
+    void Trees()
+    {
+        Ash(Base(-3.09f,15.38f),9.92f,3);
+        Ash(Base(5.58f,17.31f),8.91f,3);
+        Ash(Base(10.41f,5.6f),7.62f,2);
+        Ash(Base(-10.58f,8.01f),8.82f,2);
+        for(int j=0;j<8;j++)Ash(Base(R(5.37f,14.51f)*(j%2==0?1:-1),R(20,29)),R(5.95f,10.21f),2);
+        for(int i=0;i<126;i++){
+            float x=R(12,24)*(i%2==0?1:-1),z=R(1,37);
+            if(i>90){x=R(-18,18);z=R(27,41);}
+            Fir(Base(x,z)-Y*.17f,R(4,14),i%4==0?64:35);
+        }
+    }
+    void Lily(V p,float h,float hue)
+    {
+        V top=p+Y*h+Rad()*.098f;
+        Pipe(p,top,.006f,.003f,Grass,4,.74f,false);
+        for(int j=0;j<10;j++){
+            V d=Ring(j*Tau/10+hue*2),v=V.Cross(Y,d);
+            V q=top+d*.054f+Y*.061f;
+            V end=top+d*R(.09f,.132f)+Y*R(-.015f,.076f);
+            V a=q-v*.023f,b=q+v*.023f;
+            F(top,a,b,Flower,R(.72f,1.1f),hue);
+            F(a,b,end,Flower,R(.95f,1.2f),hue);
+            V stamen=top+d*.063f+Y*R(.085f,.158f);
+            F(top-v*.0025f,top+v*.0025f,stamen,Flower,1.2f,hue);
+        }
+    }
+    void Meadow()
+    {
+        for(int j=0;j<17540;j++){
+            float x=R(1.72f,13.6f)*(j%2==0?1:-1),z=R(1.41f,26.6f);
+            V p=Base(x,z);
+            if(p.y<-.202f)continue;
+            float f=Noise(x*.38f,z*.3f);
+            float h=R(.18f,.66f)*(.58f+f);
+            int blades=j<6410?11:5;
+            for(int i=0;i<blades;i++){
+                V q=p+Rad()*R(.025f,.22f)-Y*.049f,d=Rad();
+                V w=V.Cross(d,Y)*R(.008f,.025f);
+                V e=q+Y*h*R(.39f,1.14f)+d*R(.04f,.27f);
+                V bend=V.Lerp(q,e,.62f)+Y*.046f;
+                float hue=R(.55f,1.09f);
+                Q(q-w,q+w,bend+w*.62f,bend-w*.62f,Grass,hue*.76f,f);
+                F(bend-w*.62f,bend+w*.62f,e,Grass,hue*1.12f,f);
+            }
+            if(f>.52f && j<3820)Lily(p,h+.127f,f);
+        }
+        for(int i=0;i<702;i++){
+            V p=new V(R(-1.88f,1.88f),R(.033f,.058f),R(1.61f,24));
+            V d=Rad()*R(.017f,.083f),v=V.Cross(Y,d)*.45f;
+            Q(p-d,p+v,p+d,p-v,Leaf,R(.49f,.87f),R());
+        }
+    }
+    void Motes()
+    {
+        for(int i=0;i<1760;i++){
+            V p=new V(R(-14,14),-.16f,R(1.64f,27));
+            V d=Rad()*R(.007f,.029f),v=Y*d.magnitude;
+            Q(p-d,p+v,p+d,p-v,Air,R(.72f,1.17f),R());
+        }
+    }
+    void Vista()
+    {
+        // Rugged radial skyline and a fragmented elevated aqueduct.
+        V sky=Y*178;
+        for(int i=0;i<32;i++){
+            V a=Ring(i*Tau/32)*175,b=Ring((i+1)*Tau/32)*175;
+            Q(a-sky,b-sky,b+sky,a+sky,Sky);
+            F(sky,a+sky,b+sky,Sky);F(-sky,b-sky,a-sky,Sky);
+        }
+        for(int i=0;i<120;i++){
+            V p=new V(0,-5,9)+Ring(Tau*i/120)*R(38,104);
+            float h=R(18,60)*(.67f+.33f*Sin(i*1.17f));
+            float r=R(5,16);
+            Boulder(p,new V(r,h,r*.89f),28,1.28f);
+        }
+        for(int i=0;i<76;i++){
+            float x=R(13.5f,26)*(i%2==0?1:-1),d=R(-14,39);
+            float r=R(2.06f,6.71f);
+            Boulder(new V(x,0,d),new V(r,R(2,11),r),24);
+        }
+        for(int i=-5;i<=5;i++){
+            V p=new V(10*i+2,.31f,33+1.61f*i);
+            float height=i==-1?11.8f:20.67f;
+            Brick(p+Y*(height/2),3.18f,height,3.18f,Wall);
+            for(int k=1;k<=height/3.8f;k++)
+                Brick(p+Y*(k*3.8f),3.56f,.32f,3.56f,Block);
+            if(i==-1)continue;
+            Brick(p+Y*height,4.07f,1.34f,4.07f,Block);
+            if(i<5 && i!=-2)Arch(p+new V(5,height,.805f),new V(1,0,.161f),6.56f,7.67f,1.45f,3.24f,14,i==0||i==1);
+            if(i>1||i<-2)
+                Brick(p+new V(5,height+9,.805f),10.34f,1.23f,4.32f,Wall,.96f,-.16f);
+            if(i%3==0)Pipe(p+Y*height,p+Y*(height+R(9,16)),2.08f,.016f,Wall,8);
+        }
+        foreach(int s in new[]{-1,1}){
+            for(int i=0;i<5;i++){
+                V p=new V(s*11.62f,0,2.3f+5.69f*i);
+                Column(p,6.68f,.71f,false);
+                if(i<4)Arch(p+Z*2.845f+Y*6.68f,Z,4.63f,4.7f,.89f,1.51f,16,i%3==1);
+            }
+            for(int j=0;j<8;j++){
+                V p=Base(R(6.2f,16.6f)*s,R(19,27));
+                float h=R(2.7f,11.9f);
+                Brick(p+Y*h*.5f,1.03f,h,1.03f,Wall);
+                Brick(p+Y*h,1.35f,.46f,1.35f,Block);
+            }
+        }
+    }
+}

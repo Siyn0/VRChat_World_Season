@@ -15,11 +15,11 @@ using VRC.SDKBase.Editor.Validation;
 // Orthographic sunlight depth for the fixed courtyard. No extra shadow cameras in VR.
 public static class CourtyardLighting
 {
-    const int Size=1024;
+    const int Size=2048;
     const string Path="Assets/Season/Garden/Sunlight.png";
     static V Project(V v)
     {
-        return new V((v.x+.61f*v.y+12)*Size/24,(v.z+.38f*v.y+12)*Size/24,v.y);
+        return new V((v.x-.52f*v.y+24)*Size/48,(v.z-.49f*v.y+20)*Size/48,v.y);
     }
     static void Raster(float[] map,V a,V b,V c)
     {
@@ -45,16 +45,17 @@ public static class CourtyardLighting
         var depth=new float[Size*Size];
         foreach(var mf in GameObject.Find("Season Courtyard").GetComponentsInChildren<MeshFilter>())
         {
-            if(mf.name=="Mountains" || mf.name=="Petals") continue;
+            if(mf.name=="Petals" || mf.name=="Tarn" || mf.name=="Understory")continue;
             Mesh mesh=mf.sharedMesh;
             var p=mesh.vertices;
             var idx=mesh.triangles;
             for(int i=0;i<p.Length;i++)p[i]=Project(mf.transform.TransformPoint(p[i]));
-            for(int i=0;i<idx.Length;i+=3)Raster(depth,p[idx[i]],p[idx[i+1]],p[idx[i+2]]);
+            var uv=mesh.uv;
+            for(int i=0;i<idx.Length;i+=3)if(uv[idx[i]].x!=25)Raster(depth,p[idx[i]],p[idx[i+1]],p[idx[i+2]]);
         }
         var px=new Color32[Size*Size];
         for(int i=0;i<px.Length;i++)
-            px[i]=new Color32((byte)Clamp(RoundToInt(depth[i]*31.875f),0,255),0,0,255);
+            px[i]=new Color32((byte)Clamp(RoundToInt(depth[i]*12.75f),0,255),0,0,255);
         var tex=new Texture2D(Size,Size,TextureFormat.RGB24,false,true);
         tex.SetPixels32(px); tex.Apply();
         File.WriteAllBytes(Path,tex.EncodeToPNG());

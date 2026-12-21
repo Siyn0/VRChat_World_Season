@@ -12,7 +12,7 @@ using VRC.SDK3.Components;
 using V = UnityEngine.Vector3;
 using Object = UnityEngine.Object;
 
-// Initial integration of the P0 scene. Never replace a hand-edited courtyard.
+// Courtyard integration and offline camera checks.
 public static class SeasonStage
 {
     const string ScenePath = "Assets/Season/Scenes/Season.unity";
@@ -35,173 +35,101 @@ public static class SeasonStage
         box.size=size;
         return box;
     }
+
     static void Boundaries()
     {
-        Solid("Walkable terrace",new V(0,-.15f,0),new V(20,.3f,20));
-        Solid("Instrument table",new V(0,.413f,-.93f),new V(1.16f,.826f,.63f));
-        var tree=Node("Main tree",garden,new V(-.1f,1.44f,4.8f)).gameObject.AddComponent<CapsuleCollider>();
-        tree.height=3; tree.radius=.54f;
-        var border=Node("Tree bed",garden,new V(0,.104f,4.8f)).gameObject.AddComponent<MeshCollider>();
-        var cylinder=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        border.sharedMesh=cylinder.GetComponent<MeshFilter>().sharedMesh;
-        border.transform.localScale=new V(4.36f,.112f,4.36f);
-        Object.DestroyImmediate(cylinder);
+        Solid("Walkable terrace",new V(0,-.15f,-7.3f),new V(22,.3f,17.16f));
+        Solid("Instrument table",new V(0,.413f,-.93f),new V(1.37f,.826f,.75f));
+        Solid("Gallery floor",new V(0,-.33f,12),new V(22,.5f,22.2f));
+        Solid("Causeway",new V(0,-.042f,12),new V(3.87f,.14f,22.2f));
+        Solid("Rear wall",new V(0,5,-15.36f),new V(22,10,.83f));
+        Solid("Distant ruins",new V(0,4,22.6f),new V(22,10,.35f));
+        Solid("Vault",new V(0,10.72f,-7.32f),new V(22,1.6f,16.82f));
         foreach(int s in new[]{-1,1})
         {
-            Solid("Garden rail",new V(9.85f*s,.6f,0),new V(.3f,1.2f,20));
-            Solid("Garden rail",new V(0,.6f,9.85f*s),new V(20,1.2f,.3f));
-            Solid("Lotus pond",new V(3.75f*s,.16f,2.6f),new V(3.47f,.32f,6.38f));
-            Solid("Bench",new V(8.42f*s,.243f,1.46f),new V(.62f,.486f,2.52f));
-            Solid("Bench back",new V(8.69f*s,.72f,1.46f),new V(.08f,.5f,2.46f));
-            foreach(float h in new[]{-1.4214f,1.4214f})
-                foreach(float d in new[]{-1.4214f,1.4214f})
-                    Solid("Pillar",new V(s*7.66f+h,1.4f,1.46f+d),new V(.23f,2.8f,.23f));
-            foreach(float zz in new[]{-5.8f,-1.1f,2.1f,7f})
-                Solid("Stone lamp",new V(2.31f*s,.76f,zz),new V(.47f,1.52f,.47f));
-            foreach(float zz in new[]{-.55f,3.47f})
-                Solid("Stone lamp",new V(5.57f*s,.76f,zz),new V(.47f,1.52f,.47f));
-            foreach(var p in new[]{new V(7.4f*s,1,7.5f),new V(7.6f*s,1,-5.7f),new V(4.2f*s,1,-8.7f)})
-                Solid("Tree trunk",p,new V(.76f,2,.76f));
+            Solid("Gallery wall",new V(s*11.17f,5,-7),new V(.93f,10,16.6f));
+            Solid("Ridge",new V(s*10.97f,4,12),new V(.36f,10,22.3f));
+            for(int j=0;j<4;j++)
+            {
+                foreach(float x in new[]{4.5f,10.74f})
+                    Solid("Vault pier",new V(x*s,2.78f,.65f-5.15f*j),new V(1.25f,5.56f,1.25f));
+                Solid("Candelabrum",new V(s*3.38f,.79f,.18f-j*5.15f),new V(.58f,1.58f,.58f));
+            }
+            for(int j=0;j<3;j++)
+            {
+                Solid("Sofa",new V(8.86f*s,.282f,-1.925f-5.15f*j),new V(.88f,.564f,3.54f));
+                Solid("Sofa back",new V(9.21f*s,.94f,-1.925f-5.15f*j),new V(.21f,.82f,3.54f));
+            }
+        }
+        foreach(V p in new[]{new V(-3.09f,1.52f,15.38f),new V(5.58f,1.52f,17.31f),new V(10.41f,1.52f,5.6f),new V(-10.58f,1.52f,8.01f)})
+            Solid("Ash",p,new V(1.02f,3.3f,1.02f));
+        // Use the bank and individual rocks as walkable geometry above the shallow pool floor.
+        garden.Find("Terrace").gameObject.AddComponent<MeshCollider>().sharedMesh=garden.Find("Terrace").GetComponent<MeshFilter>().sharedMesh;
+    }
+    static void Bind(Material mat,string slot,string name)
+    {
+        foreach(string suffix in new[]{"diff","nor_gl"}){
+            string path=Dir+"Surfaces/"+name+"_"+suffix+"_2k.jpg";
+            var imp=(TextureImporter)AssetImporter.GetAtPath(path);
+            bool srgb=suffix=="diff";
+            if(imp.sRGBTexture!=srgb || imp.anisoLevel!=8){
+                imp.sRGBTexture=srgb;
+                imp.anisoLevel=8;
+                imp.textureCompression=TextureImporterCompression.CompressedHQ;
+                imp.SaveAndReimport();
+            }
+            var image=AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if(!image)throw new Exception("Missing "+path);
+            mat.SetTexture(slot+(srgb?"":"N"),image);
         }
     }
-    static AudioSource Audio(Transform parent,string clip,float gain,bool loop)
+    // One-time migration, keeping the authored Udon, audio and instrument references.
+    public static void Upgrade()
     {
-        string path="Assets/Season/Audio/"+clip+".wav";
-        var imp=(AudioImporter)AssetImporter.GetAtPath(path);
-        var settings=imp.defaultSampleSettings;
-        settings.loadType=loop?AudioClipLoadType.Streaming:AudioClipLoadType.DecompressOnLoad;
-        settings.compressionFormat=AudioCompressionFormat.Vorbis;
-        settings.quality=.8f;
-        imp.defaultSampleSettings=settings;
-        imp.SaveAndReimport();
-        var sound=Node(clip,parent,V.zero).gameObject.AddComponent<AudioSource>();
-        sound.clip=AssetDatabase.LoadAssetAtPath<AudioClip>(path);
-        sound.volume=gain;
-        sound.playOnAwake=loop;
-        sound.loop=loop;
-        sound.spatialBlend=loop?0:1;
-        sound.minDistance=.7f;
-        sound.maxDistance=7;
-        var spatial=sound.gameObject.AddComponent<VRCSpatialAudioSource>();
-        spatial.EnableSpatialization=!loop;
-        spatial.Near=.65f;
-        spatial.Far=7;
-        spatial.Gain=0;
-        return sound;
-    }
-    static void Control(Transform pivot,SeasonClock clock,int n,V offset,V size)
-    {
-        var t=Node("Switch "+n,pivot,offset);
-        t.gameObject.AddComponent<BoxCollider>().size=size;
-        var control=t.gameObject.AddUdonSharpComponent<SeasonControl>();
-        control.index=n;
-        control.clock=clock;
-        UdonSharpEditorUtility.CopyProxyToUdon(control);
-        var udon=UdonSharpEditorUtility.GetBackingUdonBehaviour(control);
-        udon.InteractionText=Hints[n];
-        udon.proximity=2.2f;
-        EditorUtility.SetDirty(udon);
-    }
-    static Renderer Miniature(Transform dial,Material paint)
-    {
-        var filter=dial.Find("Garden/Geometry").GetComponent<MeshFilter>();
-        Mesh mesh=Object.Instantiate(filter.sharedMesh);
-        mesh.name="Miniature";
-        var uv=mesh.uv;
-        var colors=new Color32[uv.Length];
-        var normals=mesh.normals;
-        for(int i=0;i<uv.Length;i++)
-        {
-            int j=Mathf.RoundToInt((uv[i].x*2048-24)/30)+7*Mathf.RoundToInt(((1-uv[i].y)*2048-24)/30);
-            bool petals=j==10||j==15||j==16;
-            Color col=petals?Color.white:j==17?new Color(.41f,.22f,.14f):j==18||j==7||j==11?new Color(.2f,.65f,.52f):new Color(1,.86f,.51f);
-            col*=.9f+.25f*filter.transform.TransformDirection(normals[i]).y;
-            col.a=1;
-            colors[i]=col;
-            uv[i]=new Vector2(petals?8:0,j==10?.71f:j==15?.16f:1);
-        }
-        mesh.colors32=colors;
-        mesh.uv=uv;
-        string path=Dir+"Miniature.asset";
-        var prior=AssetDatabase.LoadAssetAtPath<Mesh>(path);
-        if(prior)EditorUtility.CopySerialized(mesh,prior);
-        else AssetDatabase.CreateAsset(mesh,path);
-        filter.sharedMesh=prior?prior:mesh;
-        var renderer=filter.GetComponent<Renderer>();
-        renderer.sharedMaterial=paint;
-        PrefabUtility.RecordPrefabInstancePropertyModifications(filter);
-        PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
-        return renderer;
-    }
-    static Transform Model(string file,V pos)
-    {
-        var go=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Season/Models/"+file),garden);
-        go.transform.localPosition=pos;
-        PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
-        return go.transform;
-    }
-    public static void Build()
-    {
-        SeasonPrograms.Compile();
         var scene=EditorSceneManager.OpenScene(ScenePath);
-        var floor=GameObject.Find("P0 Test Floor");
-        if(!floor || GameObject.Find("Season Courtyard"))throw new Exception("Expected P0 scene");
-        Object.DestroyImmediate(floor);
-        garden=Node("Season Courtyard",null,V.zero);
-        var shader=Shader.Find("Season/Courtyard");
-        if(!shader || ShaderUtil.ShaderHasError(shader))throw new Exception("Garden shader failed");
+        garden=GameObject.Find("Season Courtyard").transform;
+        if(garden.Find("Reliquary")||!garden.Find("Tree bed"))throw new Exception("Expected the original terrace");
+        var clock=Object.FindObjectOfType<SeasonClock>();
         var paint=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Season.mat");
-        if(!paint){
-            paint=new Material(shader);
-            AssetDatabase.CreateAsset(paint,Dir+"Season.mat");
+        Bind(paint,"_Stone","concrete_floor_02");
+        Bind(paint,"_Brick","rock_wall_02");
+        Bind(paint,"_Soil","forest_ground_04");
+        Bind(paint,"_Cliff","rock_face_03");
+        Bind(paint,"_Wood","bark_willow_02");
+        EditorUtility.SetDirty(paint);
+        var pool=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Tarn.mat");
+        if(!pool){
+            pool=new Material(paint);
+            AssetDatabase.CreateAsset(pool,Dir+"Tarn.mat");
         }
-        var surfaces=new List<Renderer>();
-        foreach(string name in new[]{"Terrace","Orchard","Pavilions","Petals","Mountains"})
-        {
-            var go=Node(name,garden,V.zero).gameObject;
-            var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(Dir+name+".grove");
-            if(!mesh)throw new Exception("Missing "+name);
-            go.AddComponent<MeshFilter>().sharedMesh=mesh;
-            var r=go.AddComponent<MeshRenderer>();
-            r.sharedMaterial=paint;
-            r.shadowCastingMode=ShadowCastingMode.Off;
-            surfaces.Add(r);
-            Debug.Log("SEASON "+name+" tris="+mesh.triangles.Length/3);
+        pool.renderQueue=2980;
+        EditorUtility.SetDirty(pool);
+        var list=clock.seasonalMeshes.ToList();
+        foreach(string part in new[]{"Understory","Reliquary","Tarn"}){
+            var go=Node(part,garden,V.zero).gameObject;
+            go.AddComponent<MeshFilter>().sharedMesh=AssetDatabase.LoadAssetAtPath<Mesh>(Dir+part+".grove");
+            var renderer=go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial=part=="Tarn"?pool:paint;
+            renderer.shadowCastingMode=ShadowCastingMode.Off;
+            list.Add(renderer);
+        }
+        clock.seasonalMeshes=list.ToArray();
+        EditorUtility.SetDirty(clock);
+        UdonSharpEditorUtility.CopyProxyToUdon(clock);
+        EditorUtility.SetDirty(UdonSharpEditorUtility.GetBackingUdonBehaviour(clock));
+        string[] obsolete={"Walkable terrace","Instrument table","Main tree","Tree bed","Garden rail","Lotus pond","Bench","Bench back","Pillar","Stone lamp","Tree trunk"};
+        for(int i=garden.childCount-1;i>=0;i--){
+            var t=garden.GetChild(i);
+            if(t.GetComponent<Collider>() && obsolete.Contains(t.name))Object.DestroyImmediate(t.gameObject);
         }
         Boundaries();
-        var dial=Model("SeasonDial/SeasonDial.prefab",new V(0,.836f,-.93f));
-        var furin=Model("Furin.fbx",new V(-.515f,1.424f,-.965f));
-        surfaces.Add(Miniature(dial,paint));
-        var clock=Node("Season Clock",garden,V.zero).gameObject.AddUdonSharpComponent<SeasonClock>();
-        clock.hand=dial.Find("Hand");
-        clock.crown=dial.Find("Crown");
-        clock.seals=Marks.Select(n=>dial.Find(n)).ToArray();
-        clock.gears=Enumerable.Range(1,7).Select(i=>dial.Find("Gear"+i+(i%2==1?"_14":"_18"))).ToArray();
-        clock.seasonalMeshes=surfaces.ToArray();
-        clock.paper=furin.GetComponentsInChildren<Transform>().First(t=>t.name=="Tanzaku");
-        clock.clapper=furin.GetComponentsInChildren<Transform>().First(t=>t.name=="Clapper");
-        clock.music=Audio(garden,"FourSeasons",.22f,true);
-        clock.mechanism=Audio(dial,"Escapement",.34f,false);
-        clock.bell=Audio(furin,"Porcelain",.24f,false);
-        UdonSharpEditorUtility.CopyProxyToUdon(clock);
-        for(int i=0;i<4;i++)Control(clock.seals[i],clock,i,V.up*.013f,new V(.093f,.035f,.094f));
-        Control(clock.crown,clock,4,V.right*.034f,new V(.073f,.081f,.077f));
-        Control(furin,clock,5,V.down*.16f,new V(.15f,.36f,.14f));
-        var light=Object.FindObjectOfType<Light>();
-        light.transform.rotation=Quaternion.Euler(48,139,0);
-        light.color=new Color(1,.93f,.81f);
-        light.intensity=1.08f;
-        RenderSettings.ambientMode=AmbientMode.Flat;
-        RenderSettings.ambientLight=new Color(.78f,.8f,.91f);
-        RenderSettings.fog=false;
-        var cam=Camera.main;
-        cam.transform.rotation=Quaternion.Euler(5,0,0);
-        cam.nearClipPlane=.025f;
-        cam.farClipPlane=400;
-        cam.fieldOfView=58;
+        var sun=Object.FindObjectOfType<Light>();
+        sun.transform.rotation=Quaternion.Euler(54,226,0);
+        sun.intensity=.83f;
+        RenderSettings.ambientLight=new Color(.56f,.574f,.63f);
         AssetDatabase.SaveAssets();
         if(!EditorSceneManager.SaveScene(scene))throw new Exception("Scene save failed");
-        Preview();
+        CourtyardLighting.Bake();
     }
     public static void Preview()
     {
@@ -211,7 +139,7 @@ public static class SeasonStage
         if(!Physics.Raycast(descriptor.spawns[0].position,V.down,out var hit,.25f) || hit.collider.name!="Walkable terrace")
             throw new Exception("Unsafe spawn");
         var clock=Object.FindObjectOfType<SeasonClock>();
-        if(!clock || !clock.paper || !clock.music.clip || clock.gears.Any(g=>!g) || clock.seasonalMeshes.Length!=6)
+        if(!clock || !clock.paper || !clock.music.clip || clock.gears.Any(g=>!g) || clock.seasonalMeshes.Length!=9)
             throw new Exception("Clock references");
         var controls=Object.FindObjectsOfType<SeasonControl>();
         if(controls.Length!=6)throw new Exception("Control count");
@@ -222,12 +150,22 @@ public static class SeasonStage
                 throw new Exception("Unreachable "+b.name+" hit "+press.transform);
         }
         var cam=Camera.main;
-        var rt=new RenderTexture(1400,900,24){antiAliasing=4};
+        var rt=new RenderTexture(1600,960,24){antiAliasing=4};
         cam.targetTexture=rt;
         var temp=new Material(clock.seasonalMeshes[0].sharedMaterial);
         if(!temp.GetTexture("_Shade") && File.Exists(Dir+"Sunlight.png"))
             throw new Exception("Missing baked sunlight");
-        foreach(var r in clock.seasonalMeshes)r.sharedMaterial=temp;
+        var lake=new Material(temp){renderQueue=2980};
+        long triangles=0;
+        foreach(var r in clock.seasonalMeshes){
+            r.sharedMaterial=r.name=="Tarn"?lake:temp;
+            var mesh=r.GetComponent<MeshFilter>().sharedMesh;
+            if(!mesh)throw new Exception("Missing "+r.name);
+            triangles+=mesh.GetIndexCount(0)/3;
+        }
+        foreach(var property in temp.GetTexturePropertyNames())
+            if(!temp.GetTexture(property))throw new Exception("Missing "+property);
+        Debug.Log("SEASON geometry "+triangles);
         void Shot(string name,V eye,V look,float fov)
         {
             cam.transform.position=eye;
@@ -241,14 +179,22 @@ public static class SeasonStage
             RenderTexture.active=null;
             Object.DestroyImmediate(tex);
         }
-        Shot("Arrival",new V(0,1.56f,-3),new V(0,1.82f,3),72);
+        Shot("Arrival",new V(0,1.56f,-3),new V(0,2.38f,3),68);
+        Shot("Hall",new V(-2.75f,1.62f,-1.61f),new V(.36f,3.63f,-10),76);
+        Shot("Portico",new V(1.4f,1.7f,-12.85f),new V(0,3.64f,.18f),72);
+        Shot("Facade",new V(.57f,1.5f,14.61f),new V(0,4.45f,0),61);
         Shot("Dial",new V(.18f,1.44f,-1.72f),new V(-.13f,1.06f,-.93f),46);
         for(int i=0;i<4;i++){
             var w=Vector4.zero; w[i]=1; temp.SetVector("_Seasons",w);
-            Shot(Marks[i],new V(-4.88f,1.82f,-3.55f),new V(.7f,2.08f,3.92f),58);
+            lake.SetVector("_Seasons",w);
+            clock.hand.localRotation=Quaternion.Euler(-25,0,0)*Quaternion.Euler(0,90*i,0);
+            Shot(Marks[i],new V(-6.65f,1.6f,2.42f),new V(1.26f,3.11f,16.71f),64);
+            Shot(Marks[i]+"Walk",new V(.62f,1.49f,2.23f),new V(.5f,3.52f,16.8f),69);
+            if(i==2)Shot("AutumnHall",new V(0,1.68f,-6.12f),new V(0,3.51f,6),69);
         }
         cam.targetTexture=null;
         rt.Release();
+        if(ShaderUtil.ShaderHasError(temp.shader))throw new Exception("Shader error");
         Debug.Log("SEASON PREVIEW PASS");
     }
 }

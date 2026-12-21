@@ -3,136 +3,248 @@ Shader "Season/Courtyard"
     Properties
     {
         _Seasons ("Spring Summer Autumn Winter", Vector) = (1,0,0,0)
-        _Shade ("Courtyard depth", 2D) = "black" {}
+        _Shade ("Sunlight", 2D) = "black" {}
+        _Stone ("Limestone", 2D) = "gray" {}
+        _StoneN ("Limestone normals", 2D) = "gray" {}
+        _Cliff ("Cliff", 2D) = "gray" {}
+        _CliffN ("Cliff normals", 2D) = "gray" {}
+        _Brick ("Masonry", 2D) = "gray" {}
+        _BrickN ("Masonry normals", 2D) = "gray" {}
+        _Soil ("Forest soil", 2D) = "gray" {}
+        _SoilN ("Forest soil normals", 2D) = "gray" {}
+        _Wood ("Willow", 2D) = "gray" {}
+        _WoodN ("Willow normals", 2D) = "gray" {}
     }
     SubShader
     {
-        Tags { "RenderType"="Opaque" "Queue"="Geometry" "DisableBatching"="True" }
+        Tags { "RenderType"="Opaque" "DisableBatching"="True" }
+        Cull Off
+        CGINCLUDE
+        #include "UnityCG.cginc"
+        sampler2D _Stone,_StoneN,_Cliff,_CliffN,_Brick,_BrickN,_Soil,_SoilN,_Wood,_WoodN,_Shade;
+        float4 _Seasons;
+        struct Input
+        {
+            float4 vertex:POSITION;
+            float3 n:NORMAL;
+            float4 color:COLOR;
+            float2 data:TEXCOORD0;
+            UNITY_VERTEX_INPUT_INSTANCE_ID
+        };
+        struct Output
+        {
+            float4 pos:SV_POSITION;
+            float3 p:TEXCOORD0;
+            float3 n:TEXCOORD1;
+            float4 data:TEXCOORD2;
+            UNITY_VERTEX_OUTPUT_STEREO
+        };
+        float3 year(float3 a,float3 b,float3 c,float3 d)
+        {
+            return a*_Seasons.x+b*_Seasons.y+c*_Seasons.z+d*_Seasons.w;
+        }
+        float hash(float2 v)
+        {
+            float3 p=frac(v.xyx*.1031);
+            p+=dot(p,p.yzx+33.33);
+            return frac((p.x+p.y)*p.z);
+        }
+        float noise(float2 uv)
+        {
+            float2 i=floor(uv), f=frac(uv);
+            f=f*f*(3-2*f);
+            return lerp(lerp(hash(i),hash(i+float2(1,0)),f.x),
+                        lerp(hash(i+float2(0,1)),hash(i+1),f.x),f.y);
+        }
+        float clouds(float2 uv)
+        {
+            float a=0,w=.48;
+            [unroll] for(int l=0;l<6;l++){
+                a+=noise(uv)*w;
+                uv=mul(float2x2(1.56,-1.29,1.29,1.56),uv)+7.4;
+                w*=.53;
+            }
+            return a;
+        }
+        Output transformVertex(Input v,float mirror)
+        {
+            Output o;
+            UNITY_SETUP_INSTANCE_ID(v);
+            UNITY_INITIALIZE_OUTPUT(Output,o);
+            UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+            float3 p=mul(unity_ObjectToWorld,v.vertex).xyz;
+            float k=v.data.x, t=_Time.y, id=v.data.y;
+            float wave=sin(t*1.69+p.x*.78+p.z*.77);
+            if(k==18 && p.y>1)p.xz+=.036*wave;
+            if(k==20 || k==21)p.x+=wave*.044*saturate(p.y);
+            if(k==23){
+                float phase=frac(id+t*(.064+.04*frac(id*93)));
+                p.y+=lerp((1-phase)*8,.45+frac(id*38)*2.95+.3*sin(id*68+t),_Seasons.y);
+                p.xz+=float2(sin(id*67+t*1.34)+phase*2,.53*cos(id*64+t));
+            }
+            o.n=UnityObjectToWorldNormal(v.n);
+            o.data=float4(k,id,v.color.r,mirror);
+            o.p=p;
+            if(mirror>0){
+                p.y=-.34-p.y;
+                p.xz+=.028*sin(p.xz*26+t*1.7+p.y*33);
+            }
+            o.pos=mul(UNITY_MATRIX_VP,float4(p,1));
+            return o;
+        }
+        Output normalVertex(Input v){return transformVertex(v,0);}
+        Output waterImage(Input v){return transformVertex(v,1);}
+        float sunExposure(float3 p)
+        {
+            float2 uv=(p.xz+float2(-.52,-.49)*p.y+float2(24,20))/48;
+            if(any(uv<0)||any(uv>1))return .92;
+            float2 u=float2(.00052,.00022),v=float2(-u.y,u.x);
+            float4 h=float4(tex2D(_Shade,uv+u).r,tex2D(_Shade,uv-u).r,tex2D(_Shade,uv+v).r,tex2D(_Shade,uv-v).r);
+            return 1-dot(smoothstep(.10,.29,h*20-p.y),.25);
+        }
+        float3 hazeColor()
+        {
+            return year(float3(.77,.767,.771),float3(.232,.247,.42),float3(.985,.812,.546),float3(.738,.806,.87));
+        }
+        float3 skyColor(float3 ray)
+        {
+            float2 q=ray.xz/(.11+max(0,ray.y));
+            float f=clouds(q*float2(1.8,3.7)+_Time.y*.003);
+            float w=clouds(q*2.4+f*1.7);
+            float sun=length(ray-normalize(float3(.52,.68,1)));
+            float3 top=year(float3(.26,.29,.346),float3(.019,.018,.11),float3(.58,.34,.155),float3(.26,.394,.561));
+            float3 sky=lerp(hazeColor(),top,smoothstep(-.07,.85,ray.y));
+            sky+=year(float3(.85,.798,.753),float3(.45,.315,.65),float3(1,.711,.21),float3(.65,.8,1))*(f-.47)*.9;
+            sky+=float3(1,.82,.51)*(.42*exp(-sun*4)+.86*exp(-sun*34))*saturate(1.9-w*2.15)*(1-_Seasons.y);
+            float2 starUV=ray.xy*460/(.44+abs(ray.z));
+            float b=hash(floor(starUV));
+            float star=smoothstep(.974,1,b)*(1-smoothstep(.024,.31,length(frac(starUV)-.5)));
+            float nebula=pow(saturate(1-abs(ray.y-.35-ray.x*.43)*1.88),3);
+            sky+=_Seasons.y*(star*1.28+float3(.66,.46,.9)*nebula*smoothstep(.21,.84,w));
+            return max(.012,sky);
+        }
+        half4 shade(Output i):SV_Target
+        {
+            UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+            float3 p=i.p;
+            int k=(int)round(i.data.x);
+            float seed=i.data.y;
+            bool reflected=i.data.w>.5;
+            if(reflected && (k==24 || k<10 || (p.y<-.164 && k!=25)))discard;
+            if(k==14 && p.y<-.166)discard;
+            float3 eye=_WorldSpaceCameraPos;
+            if(reflected)eye.y=-.34-eye.y;
+            float3 view=normalize(eye-p);
+            float dist=length(eye-p);
+            float3 haze=hazeColor();
+            if(k==25)return half4(GammaToLinearSpace(skyColor(-view)),1);
+            if(k==24){
+                float2 uv=p.xz;
+                float2 w=tex2D(_CliffN,uv*.098+float2(.007,.014)*_Time.y).xy
+                    +tex2D(_StoneN,uv*.42-_Time.y*.023).yx-1;
+                float spark=pow(saturate(.86+dot(w,float2(.77,.46))),18);
+                float fresnel=pow(1-saturate(view.y),3);
+                float3 base=year(float3(.091,.154,.151),float3(.043,.086,.181),float3(.19,.193,.123),float3(.194,.285,.34));
+                base+=spark*.31+haze*(.073+.29*fresnel+.075*sin(uv.y*87+w.x*34));
+                return half4(GammaToLinearSpace(base),.72-.56*fresnel);
+            }
+            float3 n=normalize(i.n+1e-6);
+            if(dot(n,view)<0)n=-n;
+            float3 a=abs(n);
+            bool floorPlane=a.y>max(a.x,a.z);
+            float2 uv=floorPlane?p.xz:(a.x>a.z?p.zy:p.xy);
+            float3 tint=1;
+            float3 grain=.5;
+            float exposure=sunExposure(p);
+            float3 leaves=year(lerp(float3(.21,.159,.116),float3(.636,.42,.307),seed),
+                lerp(float3(.155,.295,.208),float3(.78,.663,.326),seed),
+                lerp(float3(.777,.291,.025),float3(1.27,.854,.109),seed),
+                lerp(float3(.246,.294,.332),float3(.926,.95,1),seed));
+            if(k<10){
+                float3 miniature=k==8?leaves:i.data.zzz*float3(.95,.73,.54);
+                return half4(GammaToLinearSpace(miniature*(.92+n.y*.18)),1);
+            }
+            if(k<=17){
+                uv+=frac(seed*97.23)*.73;
+                float3 source;
+                if(k==11){
+                    source=tex2D(_Brick,uv*.244).rgb;grain=tex2D(_BrickN,uv*.244).xyz;
+                }else if(k==12){
+                    source=tex2D(_Cliff,uv*.273).rgb;grain=tex2D(_CliffN,uv*.273).xyz;
+                }else if(k==13||k==16){
+                    source=tex2D(_Wood,uv*float2(.83,.49)).rgb;grain=tex2D(_WoodN,uv*float2(.83,.49)).xyz;
+                }else if(k==14){
+                    source=tex2D(_Soil,uv*.286).rgb;grain=tex2D(_SoilN,uv*.286).xyz;
+                }else{
+                    source=tex2D(_Stone,uv*.49).rgb;grain=tex2D(_StoneN,uv*.49).xyz;
+                }
+                float2 bump=(grain.xy-.5)*1.83;
+                n=normalize(n+(floorPlane?float3(bump.x,0,bump.y):(a.x>a.z?float3(0,bump.y,bump.x):float3(bump,0))));
+                float gray=dot(LinearToGammaSpace(source),float3(.31,.58,.11));
+                tint=lerp(gray.xxx,LinearToGammaSpace(source),.45);
+                if(k==10)tint=pow(saturate(tint),1.37)*.92;
+                if(k==11)tint*=.86;
+                if(k==12)tint*=float3(.81,.83,.85);
+                if(k==13)tint*=float3(.72,.61,.52);
+                if(k==14)tint*=float3(.78,.75,.67);
+                if(k==15)tint=(.48+gray)*float3(.78,.534,.205);
+                if(k==16)tint=(.36+gray)*float3(.37,.193,.092);
+                if(k==17)tint=(.37+gray)*float3(.484,.039,.046);
+            }
+            if(k==18)tint=leaves;
+            if(k==19)tint=float3(.14,.187,.159)*(.7+seed*.55);
+            if(k==20)tint=year(float3(.495,.448,.282),float3(.24,.359,.185),float3(.938,.639,.164),float3(.53,.57,.583))*(.7+.49*seed);
+            if(k==21)tint=year(float3(1.54,.065,.027),float3(.413,.517,1.27),float3(1.33,.651,.044),float3(1,.88,.77));
+            float snow=_Seasons.w*smoothstep(-.03,.64,n.y+.34*noise(p.xz*7))*smoothstep(.3,1.6,p.z);
+            if((k<=14 || k==19 || k==20) && k!=13)tint=lerp(tint,float3(.862,.9,.948),snow*.94);
+            float3 sun=normalize(float3(.52,1,.49));
+            float nd=saturate(dot(n,sun));
+            if(k>=18)nd=.32+.56*abs(dot(n,sun));
+            float outside=smoothstep(-4.6,1.8,p.z);
+            float3 ambient=year(float3(.557,.583,.65),float3(.279,.323,.47),float3(.603,.52,.449),float3(.648,.717,.85));
+            ambient*=.49+.51*outside;
+            float3 direct=year(float3(.669,.621,.536),float3(.415,.416,.63),float3(1.17,.95,.649),float3(.702,.705,.741));
+            float3 light=ambient*(.88+.16*n.y)+direct*(.092+.94*nd)*exposure;
+            float3 spec=direct*pow(saturate(dot(normalize(view+sun),n)),k==15?24:49)*exposure*(k==15?.9:.165);
+            float3 col=tint*light*i.data.z*1.21+spec;
+            if(p.z<5){
+                float3 lamps=float3(abs(p.x)-3.38,p.y-1.63,clamp(round((.18-p.z)/5.15),0,3)*5.15+p.z-.18);
+                float glow=1/(.257+dot(lamps,lamps));
+                float3 under=p-float3(0,4.9,-7.1);
+                glow+=4.6/(1+dot(under,under));
+                col+=float3(1,.515,.175)*tint*glow*.9;
+                if(k==15)col+=float3(.125,.072,.027);
+                if(k==26){
+                    float2 f=abs(frac(uv*float2(3,2.23))-.5);
+                    col=float3(.356,.43,.585)*(.66+noise(uv*13)*.53)*(.49+.51*step(.054,min(f.x,f.y)));
+                }
+            }
+            if(k==22)col=float3(1.69,1.22,.55)*(.96+.04*sin(8*_Time.y+p.x*76));
+            if(k==23)col=year(float3(1.52,.254,.059),float3(.655,.846,1.41),float3(1,.71,.167),1.14);
+            if(k==21)col+=tint*.16;
+            float fog=1-exp(-max(0,dist-6)*(.017+.015*_Seasons.w+.012*noise(p.xz*.057)+.014*saturate(1-p.y*.18)));
+            col=lerp(col,haze,saturate(fog)*.94);
+            if(reflected)col*=float3(.79,.843,.91);
+            return half4(GammaToLinearSpace(max(col,0)),1);
+        }
+        ENDCG
         Pass
         {
-            Cull Off
+            Blend SrcAlpha OneMinusSrcAlpha
             CGPROGRAM
-            #pragma target 3.0
-            #pragma vertex vert
-            #pragma fragment frag
+            #pragma target 4.5
+            #pragma vertex normalVertex
+            #pragma fragment shade
             #pragma multi_compile_instancing
-            #include "UnityCG.cginc"
-            struct Input
-            {
-                float4 vertex : POSITION;
-                float4 color : COLOR;
-                float2 data : TEXCOORD0;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
-            struct Output
-            {
-                float4 pos : SV_POSITION;
-                float3 p : TEXCOORD0;
-                half3 color : COLOR;
-                float kind : TEXCOORD1;
-                UNITY_VERTEX_OUTPUT_STEREO
-            };
-            float4 _Seasons;
-            sampler2D _Shade;
-            float shadeAt(float2 uv, float y)
-            {
-                float2 d = float2(.00095, .00046);
-                float2 e = float2(-d.y,d.x);
-                float4 h = float4(tex2D(_Shade,uv+d).r, tex2D(_Shade,uv-d).r,
-                                  tex2D(_Shade,uv+e).r, tex2D(_Shade,uv-e).r);
-                return dot(smoothstep(.075,.24,h*8-y),.25);
-            }
-            float3 year(float3 a, float3 b, float3 c, float3 d)
-            {
-                return a*_Seasons.x+b*_Seasons.y+c*_Seasons.z+d*_Seasons.w;
-            }
-            Output vert(Input v)
-            {
-                Output o;
-                UNITY_SETUP_INSTANCE_ID(v);
-                UNITY_INITIALIZE_OUTPUT(Output, o);
-                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                float k = v.data.x;
-                float3 p = v.vertex.xyz;
-                float3 color = v.color.rgb;
-                float t = _Time.y;
-                // Vertex colours hold display-space tones and hand-baked lighting.
-                if (k == 1 || k == 5 || k == 8)
-                {
-                    float warmth = v.data.y;
-                    color *= year(lerp(float3(.97,.41,.57),float3(1.08,.89,.86),warmth),
-                                  lerp(float3(.10,.52,.37),float3(.74,.90,.28),warmth),
-                                  lerp(float3(.87,.19,.09),float3(1.12,.79,.17),warmth),
-                                  lerp(float3(.51,.67,.81),float3(1,1.04,1.08),warmth));
-                    if (k == 1) p.xz += .032*sin(t*1.7+p.z*1.3+p.y)*float2(1,.47);
-                }
-                if (k == 2)
-                    color *= year(float3(.58,.78,.43),float3(.29,.69,.43),float3(.87,.62,.25),float3(.87,.93,1.03));
-                if (k == 3)
-                    color *= year(float3(.18,.71,.69),float3(.05,.64,.69),float3(.32,.62,.59),float3(.62,.83,.94));
-                if (k == 4)
-                    color = lerp(color,float3(.89,.94,1)*v.data.y,_Seasons.w*.94);
-                if (k == 6)
-                {
-                    // A whole petal follows one trajectory, even as it wraps to the top.
-                    float id = v.data.y;
-                    float u = frac(id + t*(.067+.042*frac(id*67)));
-                    p.y += lerp((1-u)*6.8, .9+1.8*frac(id*21)+.48*sin(id*37+t), _Seasons.y);
-                    p.x += sin(t*1.37+id*96)*.5+u*1.9;
-                    p.z += cos(t*.92+id*187)*.44;
-                    color = year(float3(1,.76,.86),float3(1,1,.53)*(.94+.21*sin(id*73+t*3)),float3(1,.50,.09),float3(1,1,1));
-                }
-                if (k != 7 && k != 9)
-                    color *= year(float3(1,.99,1),float3(.97,1,.99),float3(1.08,.945,.84),float3(.92,.96,1.02));
-                o.color = color;
-                o.p = mul(unity_ObjectToWorld,float4(p,1)).xyz;
-                o.pos = UnityObjectToClipPos(float4(p,1));
-                o.kind = k;
-                return o;
-            }
-            half4 frag(Output i) : SV_Target
-            {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                float3 p = i.p;
-                float3 color = i.color;
-                float3 haze = year(float3(1,.87,.81),float3(.80,.96,1),float3(1,.81,.58),float3(.83,.88,.99));
-                if (i.kind > 8.5)
-                {
-                    float3 ray = normalize(p - _WorldSpaceCameraPos);
-                    float3 sky = year(float3(.27,.67,.87),float3(.09,.55,.85),float3(.37,.55,.76),float3(.42,.59,.80));
-                    color = lerp(haze,sky,smoothstep(.018,.77,ray.y));
-                    float d = length(ray-normalize(float3(-.79,.54,1)));
-                    color += float3(.28,.19,.075)*exp(-d*5);
-                    color = lerp(color,float3(1.24,1.15,.83),1-smoothstep(.064,.066,d));
-                }
-                else
-                {
-                    if (abs(i.kind-3)<.1)
-                    {
-                        float2 q = p.xz;
-                        float t = _Time.y;
-                        float w = sin(q.y*29+sin(q.x*4.3+t)+t*1.6)+sin(q.y*23-q.x*1.3-t*1.3);
-                        color += .23*smoothstep(1.75,2,w)+.021*w;
-                        color += .08*saturate(1-normalize(_WorldSpaceCameraPos-p).y);
-                    }
-                    float dist = distance(_WorldSpaceCameraPos,p);
-                    if (i.kind < 5.5 && max(abs(p.x),abs(p.z)) < 11)
-                    {
-                        float2 uv=(p.xz+float2(.61,.38)*p.y)/24+.5;
-                        float shadow = shadeAt(uv,p.y);
-                        color *= lerp(1,float3(.70,.77,.87),shadow);
-                        float dapples = sin(p.x*10+p.z*4)*sin(p.z*11.3+p.y*2.4);
-                        color += .024*dapples*(1-shadow);
-                        if (abs(i.kind-3)<.1)
-                        {
-                            float2 bank=abs(float2(abs(p.x)-3.75,p.z-2.6))/float2(1.81,3.2);
-                            color*=1-.27*smoothstep(.73,1,max(bank.x,bank.y));
-                        }
-                    }
-                    color = lerp(color,haze,.84*smoothstep(9,54,dist));
-                }
-                return half4(GammaToLinearSpace(max(color,0)),1);
-            }
+            ENDCG
+        }
+        Pass
+        {
+            CGPROGRAM
+            #pragma target 4.5
+            #pragma vertex waterImage
+            #pragma fragment shade
+            #pragma multi_compile_instancing
             ENDCG
         }
     }
