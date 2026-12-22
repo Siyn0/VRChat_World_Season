@@ -47,7 +47,7 @@ public static class CourtyardLighting
         var canopy=new float[Size*Size];
         foreach(var mf in GameObject.Find("Season Courtyard").GetComponentsInChildren<MeshFilter>())
         {
-            if(mf.name=="Petals" || mf.name=="Tarn" || mf.name=="Understory" || mf.name=="Grace")continue;
+            if(mf.name=="Petals" || mf.name=="Tarn" || mf.name=="Understory" || mf.name=="Grace" || mf.name=="GPT")continue;
             Mesh mesh=mf.sharedMesh;
             var p=mesh.vertices;
             var idx=mesh.triangles;

@@ -7,6 +7,8 @@
 
 出生点在大厅里，正对岁时仪。两侧拱廊下布置了六组长椅，后墙是玫瑰窗。朝庭院的三个拱口都敞开。可以绕过岁时仪沿石道走入花庭，也可以从岸边下到浅水里。远处的高架遗迹与山脊是背景。
 
+面朝庭院时，沿右侧拱廊往回走到玫瑰窗，就能在[角落的长椅](ArtSource/GPT/Seat.png)上找到桌宠小白龙 [GPT](ArtSource/GPT/GPT.png)。从过道走近，她会抬头看你，[笑着挥手](ArtSource/GPT/Portrait.png)。走远后她会把手放回膝前。[查看 8 秒实景预览](ArtSource/GPT/Greeting.mp4)
+
 [石厅内景](ArtSource/Courtyard/Hall.png) · [庭院回望](ArtSource/Courtyard/Facade.png) · [出生点](ArtSource/Courtyard/Arrival.png) · [星夜](ArtSource/Courtyard/Starlight.png) · [石道](ArtSource/Courtyard/AutumnWalk.png) · [脚步水纹示意](ArtSource/Courtyard/Ripples.png)
 
 [春分](ArtSource/Courtyard/Spring.png) · [夏至](ArtSource/Courtyard/Summer.png) · [秋分](ArtSource/Courtyard/Autumn.png) · [冬至](ArtSource/Courtyard/Winter.png) · [岁时仪与风铃](ArtSource/Courtyard/Dial.png)
@@ -44,6 +46,8 @@
 
 [庭院镜](Assets/Season/Garden/GalleryMirror.mat)采用 SDK 的 VRCMirror 示例和[自定义着色器](Assets/Season/Garden/GalleryMirror.shader)，镜面宽 7.6 米、高 4.7 米，无碰撞。只选择 Player 和 MirrorReflection 图层，背景清为透明黑色。材质的 Avatar opacity 控制倒影不透明度，默认 0.84。台镜使用[本地 Udon 开关](Assets/Season/Udon/GalleryMirrorSwitch.cs)，没有网络同步。
 
+小白龙的[坐姿网格](Assets/Season/Models/GPT.fbx)由 [Blender 脚本](ArtSource/GPT/build.py)生成，发型分层参考 [Tressform](https://github.com/Lynays/tressform) 的薄面建模思路。重建时在项目根目录执行 `blender --background --factory-startup --python-exit-code 1 --python ArtSource/GPT/build.py`，已用 Blender 3.1 验证。保留 FBX 的两个 UV 通道。UV0 记录材质、动作分组和环境遮蔽，UV1 记录面部和服装的局部坐标。[GPT.shader](Assets/Season/Models/GPT.shader) 按时间控制眨眼、呼吸与尾巴摆动，用当前视角控制视线与挥手。距头部约 3.55 米开始抬手，约 1.85 米内完整挥手。每个人在本地看到自己的招呼，拍照时以相机位置为准。移动角色时需同步调整 Courtyard.shader 中的坐垫接触阴影。
+
 台镜的 [Arachne 原生工程](ArtSource/Mirror/LookingGlass.arcd) 可直接编辑。保存后从项目根目录运行 `blender --background --factory-startup --python ArtSource/Mirror/build.py` 生成 FBX。导出阶段用 UV0 编码六种表面，材质名称应与脚本调色板对应。仅在需要按参数重新设计并覆盖原工程时，运行 `python ArtSource/Mirror/build.py --design E:/Code/Arachne/bin/arachne.exe`。
 
 两座浅池使用独立的 [Tarn 着色器](Assets/Season/Garden/Tarn.shader)，在不透明几何之后绘制（队列 2980）。庭院先绘制镜像几何，水面按风纹和脚步波形扭曲倒影。倒影不含玩家化身、岁时仪和风铃。Udon 在本地每 0.1 秒采样玩家位置，保留最近 12 次扰动，涟漪在 2.4 秒内消散。波纹不单独联网同步，各客户端看到的细节可能略有差异。浮叶为装饰，不参与碰撞。春、夏、秋、冬分别表现灰雾绯花、蓝紫星夜、暮光金林和覆雪遗迹，昼夜随季节一起改变。
@@ -55,6 +59,8 @@
 | CourtyardLighting.Bake | 按当前布局重新烘焙太阳阴影并生成预览 | 是 |
 | GalleryMirrorSetup.BakeHallReflection | 台镜使用静态大厅倒影。移动台镜或改动大厅后，用此方法重新烘焙倒影并生成预览 | 是 |
 | SeasonStage.Preview | 检查出生点、石道通行、交互射线、赐福位置和资源引用，将预览输出到 Logs | 是 |
+| SeasonStage.Companion | 检查 GPT 的座位、网格通道与着色器，输出远近、侧面和闭眼等六个视图 | 是 |
+| SeasonStage.CompanionMotion | 在上述检查后，按每秒 30 帧输出走近长椅的动画到 Logs/GPTMotion | 是 |
 | SeasonStage.GraceMotion | 从三个角度逐帧渲染赐福动画，在 Logs/GraceMotion 输出 360 帧 PNG，按 30 帧每秒播放 | 是 |
 | SeasonPlayTest.Run | ClientSim 检查两条飘带的远近可见性、台镜开关、玩家图层反射、院景透明度、音乐、落地、脚步水纹与重生。测试中临时将每季缩短为 5 秒，核对手动选季、自动换季、齿轮、暂停续走和旋钮提示。恢复每季 180 秒后，模拟接收暂停状态并核对 24 个节气及相邻节气间的中点 | 否 |
 | CourtyardLighting.Export | 烘焙日照、生成预览并通过 SDK 导出本地 Windows 测试包，不上传世界 | 是 |

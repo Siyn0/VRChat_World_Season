@@ -259,6 +259,15 @@ Shader "Season/Courtyard"
                 float3 under=p-float3(0,4.9,-7.1);
                 glow+=4.6/(1+dot(under,under));
                 col+=float3(1,.589,.261)*tint*glow*(k==15?.37:(k==28?.26:.88));
+                // Window light and the contact shadows on GPT's velvet seat.
+                if((k==16 || k==17) && p.x>8 && p.z<-10){
+                    float3 seat=p-float3(8.621,.5765,-13.185);
+                    float3 window=seat-float3(-.05,.33,.15);
+                    col+=tint*float3(.265,.34,.57)*exp2(-1.73*dot(window,window));
+                    float3 lap=seat*float3(4.1,4.5,3.5);
+                    float3 tail=(seat-float3(-.09,.01,-.41))*float3(7,8,11);
+                    col*=1-.77*exp2(-dot(lap,lap))-.57*exp2(-dot(tail,tail));
+                }
                 // The suspended flame lights the inlay and the relief of the stone.
                 if(k==10 || k==15 || k==31){
                     float3 toFlame=float3(0,.38,-7.1)-p;

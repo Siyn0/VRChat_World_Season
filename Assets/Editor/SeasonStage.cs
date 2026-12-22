@@ -151,6 +151,76 @@ public static class SeasonStage
         finally { RenderTexture.active=previous; }
     }
 
+    // Only the temporary material uses a fixed clock for the companion's idle poses.
+    public static void Companion() => CaptureCompanion(false);
+    public static void CompanionMotion() => CaptureCompanion(true);
+    static void CaptureCompanion(bool motion)
+    {
+        EditorSceneManager.OpenScene(ScenePath);
+        var pet=GameObject.Find("Season Courtyard/GPT");
+        var mesh=pet.GetComponent<MeshFilter>().sharedMesh;
+        var renderer=pet.GetComponent<MeshRenderer>();
+        var original=renderer.sharedMaterial;
+        if(!mesh || !renderer.enabled || pet.GetComponent<Collider>() ||
+           original.shader.name!="Season/GPT" || !original.shader.isSupported ||
+           original.GetFloat("_PreviewTime")>=0 || !mesh.HasVertexAttribute(VertexAttribute.TexCoord1))
+            throw new Exception("Missing companion mesh, face or idle animation");
+        Physics.SyncTransforms();
+        if(!Physics.Raycast(pet.transform.position+V.up*.05f,V.down,out var seat,.08f) ||
+           seat.collider.name!="Sofa" || Mathf.Abs(seat.distance-.0625f)>.003f)
+            throw new Exception("GPT must sit on a cushion");
+        var cam=Camera.main;
+        var sample=new Material(original);
+        var rt=RenderTexture.GetTemporary(1280,1080,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var image=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        var pos=cam.transform.position;
+        var rot=cam.transform.rotation;
+        float fov=cam.fieldOfView;
+        var target=cam.targetTexture;
+        void Shot(string name,V eye,V look,float angle,float time)
+        {
+            cam.transform.position=pet.transform.TransformPoint(eye);
+            cam.transform.LookAt(pet.transform.TransformPoint(look));
+            cam.fieldOfView=angle;
+            sample.SetFloat("_PreviewTime",time);
+            Frame(cam,image,name);
+        }
+        try {
+            renderer.sharedMaterial=sample;
+            cam.targetTexture=rt;
+            V centre=new V(.031f,.112f,-.15f);
+            Shot("GPT",new V(-.29f,.65f,-1.84f),centre,43,1.5f);
+            Shot("GPTFace",new V(-.13f,.67f,-.88f),new V(.003f,.488f,-.065f),39,.2f);
+            Shot("GPTHigh",new V(-.76f,1.06f,-1.61f),centre,46,2.7f);
+            Shot("GPTSide",new V(1.35f,.46f,-1.01f),centre,48,3.5f);
+            Shot("GPTNear",new V(-1.11f,1.05f,-2.23f),centre,30,1.7f);
+            Shot("GPTSeat",new V(-1.4f,1,-3.28f),new V(-.56f,.25f,0),41,5);
+            if(motion){
+                Directory.CreateDirectory("Logs/GPTMotion");
+                for(int frame=0;frame<240;frame++){
+                    float t=frame/30f;
+                    float walk=Mathf.SmoothStep(0,1,t/3.8f);
+                    float close=Mathf.SmoothStep(0,1,(t-3.8f)/3.5f);
+                    V eye=V.Lerp(new V(-1.57f,1,-3.66f),new V(-.31f,.68f,-1.87f),walk);
+                    eye=V.Lerp(eye,new V(.08f,.62f,-.84f),close);
+                    Shot("GPTMotion/"+frame.ToString("D4"),eye,
+                        V.Lerp(centre,new V(0,.48f,-.065f),close),42,t);
+                }
+            }
+            if(ShaderUtil.ShaderHasError(original.shader))throw new Exception("GPT shader error");
+            Debug.Log("SEASON GPT cushion, material and idle poses PASS");
+        }
+        finally {
+            renderer.sharedMaterial=original;
+            cam.targetTexture=target;
+            cam.transform.SetPositionAndRotation(pos,rot);
+            cam.fieldOfView=fov;
+            RenderTexture.ReleaseTemporary(rt);
+            Object.DestroyImmediate(image);
+            Object.DestroyImmediate(sample);
+        }
+    }
+
     // Sample the same current from the entrance, at knee height and looking down.
     // Only the temporary copy uses a fixed clock. The world always uses shader time.
     public static void GraceMotion()
