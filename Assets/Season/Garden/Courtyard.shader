@@ -255,6 +255,13 @@ Shader "Season/Courtyard"
                 float3 under=p-float3(0,4.9,-7.1);
                 glow+=4.6/(1+dot(under,under));
                 col+=float3(1,.589,.261)*tint*glow*(k==15?.37:(k==28?.26:.88));
+                // The suspended flame lights the inlay and the relief of the stone.
+                if(k==10 || k==15){
+                    float3 toFlame=float3(0,.38,-7.1)-p;
+                    float d2=dot(toFlame,toFlame);
+                    float spill=exp2(-1.64*d2)*(.94+.48*saturate(dot(n,toFlame)*rsqrt(d2+.001)));
+                    col+=tint*float3(1,.876,.59)*spill*(k==15?.42:1.12);
+                }
                 // Warm scatter around each aisle flame seen against the local stone.
                 if(!reflected){
                     float halo=0;

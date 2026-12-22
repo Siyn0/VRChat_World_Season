@@ -68,7 +68,39 @@ public static class SeasonPlayTest
             UnityEngine.Object.Destroy(photo);
         }
     }
-    static void VerifyMirror()
+    static void VerifyGuidance(Camera camera,Texture2D frame,Action sample)
+    {
+        var grace=GameObject.Find("Season Courtyard/Grace").GetComponent<MeshRenderer>();
+        var original=grace.sharedMaterial;
+        var test=new Material(original);
+        try
+        {
+            grace.sharedMaterial=test;
+            camera.fieldOfView=74;
+            foreach(float distance in new[]{8.5f,.6f}){
+                camera.transform.position=grace.transform.position+new Vector3(0,1.4f,distance);
+                camera.transform.LookAt(grace.transform.position+Vector3.up*1.16f);
+                // Both renders occur in the same frame. Remove just the upper current
+                // to exclude the flame, floor arcs and candles from the pixel count.
+                test.SetFloat("_Guidance",original.GetFloat("_Guidance"));
+                sample();
+                var lit=frame.GetPixels32();
+                test.SetFloat("_Guidance",0);
+                sample();
+                var unlit=frame.GetPixels32();
+                int count=0;
+                for(int i=0;i<lit.Length;i++)
+                    if(lit[i].r>unlit[i].r+24)count++;
+                Expect(count>30,"guidance at "+distance+"m, lit pixels "+count);
+            }
+        }
+        finally
+        {
+            grace.sharedMaterial=original;
+            UnityEngine.Object.Destroy(test);
+        }
+    }
+    static void VerifyViews()
     {
         var button=GameObject.Find("Looking Glass").GetComponent<UdonBehaviour>();
         var plane=(GameObject)button.GetProgramVariable("mirror");
@@ -122,6 +154,7 @@ public static class SeasonPlayTest
             Expect(((Vector4)(remote-expected)).magnitude<.05f,"translucent remote layer");
             Expect(((Vector4)(background-garden)).magnitude<.025f,"unchanged courtyard through mirror");
             Expect(!music.mute && !(bool)clock.GetProgramVariable("paused"),"local mirror independent of music and clock");
+            VerifyGuidance(camera,frame,Sample);
         }
         finally
         {
@@ -170,7 +203,7 @@ public static class SeasonPlayTest
                 return;
             }
             if(step==0){
-                VerifyMirror();
+                VerifyViews();
                 buttons[5].Interact();
                 Expect(music.mute,"local music off");
                 buttons[5].Interact();

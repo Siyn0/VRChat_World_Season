@@ -139,6 +139,57 @@ public static class SeasonStage
         if(!EditorSceneManager.SaveScene(scene))throw new Exception("Scene save failed");
         CourtyardLighting.Bake();
     }
+    static void Frame(Camera cam,Texture2D image,string name)
+    {
+        var previous=RenderTexture.active;
+        try {
+            cam.Render();
+            RenderTexture.active=cam.targetTexture;
+            image.ReadPixels(new Rect(0,0,image.width,image.height),0,0,false);
+            File.WriteAllBytes("Logs/"+name+".png",image.EncodeToPNG());
+        }
+        finally { RenderTexture.active=previous; }
+    }
+
+    // Sample the same current from the entrance, at knee height and looking down.
+    // Only the temporary copy uses a fixed clock. The world always uses shader time.
+    public static void GraceMotion()
+    {
+        EditorSceneManager.OpenScene(ScenePath);
+        var cam=Camera.main;
+        var grace=GameObject.Find("Season Courtyard/Grace").GetComponent<MeshRenderer>();
+        var original=grace.sharedMaterial;
+        var sample=new Material(original);
+        var rt=RenderTexture.GetTemporary(1440,864,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        var image=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        Directory.CreateDirectory("Logs/GraceMotion");
+        int frame=0;
+        void Take(int count,V eye,V aim,float fov)
+        {
+            cam.transform.position=eye;
+            cam.transform.LookAt(aim);
+            cam.fieldOfView=fov;
+            for(int i=0;i<count;i++,frame++){
+                sample.SetFloat("_PreviewTime",frame/30f);
+                Frame(cam,image,"GraceMotion/"+frame.ToString("D4"));
+            }
+        }
+        try {
+            cam.targetTexture=rt;
+            grace.sharedMaterial=sample;
+            Take(165,new V(-.47f,1.49f,-2.3f),new V(0,1.12f,-7.1f),42);
+            Take(90,new V(.14f,.52f,-5.01f),new V(0,.48f,-7.1f),38);
+            Take(105,new V(-.75f,1.41f,-4.35f),new V(0,.78f,-7.1f),51);
+            Debug.Log("SEASON Grace motion frames "+frame);
+        }
+        finally {
+            grace.sharedMaterial=original;
+            cam.targetTexture=null;
+            RenderTexture.ReleaseTemporary(rt);
+            Object.DestroyImmediate(image);
+            Object.DestroyImmediate(sample);
+        }
+    }
     public static void Preview()
     {
         EditorSceneManager.OpenScene(ScenePath);
@@ -195,21 +246,28 @@ public static class SeasonStage
         foreach(var property in temp.GetTexturePropertyNames())
             if(!temp.GetTexture(property))throw new Exception("Missing "+property);
         Debug.Log("SEASON geometry "+triangles);
+        var image=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
         void Shot(string name,V eye,V look,float fov)
         {
             cam.transform.position=eye;
             cam.transform.LookAt(look);
             cam.fieldOfView=fov;
-            cam.Render();
-            RenderTexture.active=rt;
-            var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
-            tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();
-            File.WriteAllBytes("Logs/"+name+".png",tex.EncodeToPNG());
-            RenderTexture.active=null;
-            Object.DestroyImmediate(tex);
+            Frame(cam,image,name);
         }
         Shot("Arrival",new V(0,1.56f,-3),new V(0,2.38f,3),68);
         Shot("Hall",new V(-2.42f,1.63f,-1.18f),new V(.36f,4.41f,-10),80);
+        var grace=GameObject.Find("Season Courtyard/Grace").GetComponent<MeshRenderer>();
+        if(!grace.enabled || !grace.GetComponent<MeshFilter>().sharedMesh || grace.GetComponent<Collider>()
+            || V.Distance(grace.transform.position,new V(0,.005f,-7.1f))>.001f
+            || grace.sharedMaterial.shader.name!="Season/Grace" || !grace.sharedMaterial.shader.isSupported
+            || grace.sharedMaterial.GetFloat("_PreviewTime")>=0)
+            throw new Exception("Sun inlay effect");
+        Shot("Guidance",new V(-1.4f,1.54f,1.34f),new V(0,1.15f,-7.1f),43);
+        Shot("Grace",new V(-.75f,1.41f,-4.35f),new V(0,.78f,-7.1f),51);
+        Shot("GraceLow",new V(.12f,.46f,-5.23f),new V(0,.44f,-7.1f),36);
+        Shot("GraceAbove",new V(.08f,1.56f,-6.29f),new V(0,.18f,-7.1f),56);
+        if(ShaderUtil.ShaderHasError(grace.sharedMaterial.shader))throw new Exception("Grace shader error");
+        Debug.Log("SEASON grace on sun inlay, animated, no collider");
         Shot("Portico",new V(1.4f,1.7f,-12.85f),new V(0,3.64f,.18f),72);
         Shot("Facade",new V(.15f,1.5f,13.52f),new V(0,6.05f,0),77);
         Shot("Dial",new V(.18f,1.44f,-1.72f),new V(-.13f,1.06f,-.93f),46);
@@ -244,6 +302,7 @@ public static class SeasonStage
             if(i==1)Shot("Starlight",new V(4.32f,1.28f,4.7f),new V(-3.38f,5.21f,15.74f),77);
         }
         cam.targetTexture=null;
+        Object.DestroyImmediate(image);
         rt.Release();
         if(ShaderUtil.ShaderHasError(temp.shader)||ShaderUtil.ShaderHasError(lake.shader))throw new Exception("Shader error");
         Debug.Log("SEASON PREVIEW PASS");

@@ -124,11 +124,17 @@ internal sealed partial class Vale
             case "Understory": Meadow();break;
             case "Reliquary": Interior();break;
             case "Tarn": Pools();break;
+            case "Grace": Grace();break;
             default: throw new InvalidDataException(part);
         }
         var mesh=new Mesh{name=part,indexFormat=IndexFormat.UInt32};
         mesh.SetVertices(points);mesh.SetNormals(normals);mesh.SetColors(colors);mesh.SetUVs(0,parameters);
         mesh.SetTriangles(faces,0);
+        if(part=="Grace"){
+            // The shader expands the strips and motes around the sun inlay.
+            mesh.bounds=new Bounds(Y*1.25f,new V(7.4f,3,7.4f));
+            return mesh;
+        }
         mesh.RecalculateBounds();
         // Include the reflected copy in visibility tests.
         var bounds=mesh.bounds;

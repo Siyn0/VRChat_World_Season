@@ -11,6 +11,8 @@
 
 [春分](ArtSource/Courtyard/Spring.png) · [夏至](ArtSource/Courtyard/Summer.png) · [秋分](ArtSource/Courtyard/Autumn.png) · [冬至](ArtSource/Courtyard/Winter.png) · [岁时仪与风铃](ArtSource/Courtyard/Dial.png)
 
+从出生点回头能看到[大厅太阳纹上的赐福](ArtSource/Courtyard/Grace.png)。白金色光焰悬在石面上，脚下有流动的弧光。上方的金屑沿飘带盘旋，走进光带也会继续显示。可以从中穿过。[查看 12 秒动态预览](ArtSource/Courtyard/Grace.mp4)
+
 走近桌子，瞄准岁时仪的樱花、绿叶、枫叶或雪花就能换季。庭院每 3 分钟自动换季，一轮 12 分钟。按右侧旋钮可暂停或继续循环。暂停时仍可选季节，选季或恢复循环会从该季重新计时。拨动左侧风铃可开关自己的音乐。
 
 点击[岁时仪右侧](ArtSource/Mirror/Desk.png)的[黄铜台镜](ArtSource/Mirror/LookingGlass.png)，打开面向庭院的[半透明镜子](ArtSource/Mirror/MirrorClientSim.png)。台镜顶部的宝石亮起青绿色时表示已开启。走到桌子侧面可以看清全身，再点台镜就能关闭。每位玩家进入时默认关闭，各自独立控制。
@@ -30,7 +32,9 @@
 
 ## 美术和验证
 
-场景网格由 [CourtyardMesh](Assets/Editor/CourtyardMesh.cs) 根据八个 `.grove` 文件的种子在编辑器导入时生成。[ValeHall](Assets/Editor/ValeHall.cs) 负责拱顶、雕饰、家具和烛台，[ValeLandscape](Assets/Editor/ValeLandscape.cs) 负责庭院、植被和远景。[材质来源](ArtSource/Courtyard/Surfaces.md)列出五组 2K 纹理。修改生成规则后提高导入器版本或重新导入对应文件。碰撞体单独保存在场景中，调整布局时需一同更新。编辑器工具不会在 VRChat 内运行。
+场景网格由 [CourtyardMesh](Assets/Editor/CourtyardMesh.cs) 根据九个 `.grove` 文件的种子在编辑器导入时生成。[ValeHall](Assets/Editor/ValeHall.cs) 负责拱顶、雕饰、家具和烛台，[ValeLandscape](Assets/Editor/ValeLandscape.cs) 负责庭院、植被和远景。[材质来源](ArtSource/Courtyard/Surfaces.md)列出五组 2K 纹理。修改生成规则后提高导入器版本或重新导入对应文件。碰撞体单独保存在场景中，调整布局时需一同更新。编辑器工具不会在 VRChat 内运行。
+
+[ValeGrace](Assets/Editor/ValeGrace.cs) 生成赐福的光带和粒子网格。[Grace 着色器](Assets/Season/Garden/Grace.shader)在本地驱动动画，四季常显。Grace 材质的 Guiding light 控制上方飘带亮度。若移动赐福，需一并调整 Courtyard.shader 中的 `toFlame` 光源位置，并重新烘焙台镜倒影。
 
 [庭院石道](ArtSource/Courtyard/Causeway.arcd)由 Arachne 建模，175 块石板合并到 Terrace，使用独立的磨面石材参数。修改原生工程并保存后，在项目根目录运行 `python ArtSource/Courtyard/causeway.py`，需要 NumPy 和 SciPy。脚本从包内 GLB 提取网格，生成供导入器使用的 `Assets/Editor/Causeway.bytes`。只有要覆盖原生工程、按参数重新铺路时才加 `--design E:/Code/Arachne/bin/arachne.exe`。普通打开项目无需安装这些建模工具。
 
@@ -48,7 +52,8 @@
 | --- | --- | --- |
 | CourtyardLighting.Bake | 按当前布局重新烘焙太阳阴影并生成预览 | 是 |
 | GalleryMirrorSetup.BakeHallReflection | 台镜使用静态大厅倒影。移动台镜或改动大厅后，用此方法重新烘焙倒影并生成预览 | 是 |
-| SeasonStage.Preview | 检查出生点、石道通行、交互射线和资源引用，将预览输出到 Logs | 是 |
+| SeasonStage.Preview | 检查出生点、石道通行、交互射线、赐福位置和资源引用，将预览输出到 Logs | 是 |
+| SeasonStage.GraceMotion | 从三个角度逐帧渲染赐福动画，在 Logs/GraceMotion 输出 360 帧 PNG，按 30 帧每秒播放 | 是 |
 | SeasonPlayTest.Run | ClientSim 触发 Udon 交互，检查台镜开关、本地和远端图层反射及院景透明度，验证暂停、选季、指针、音乐、自动循环、大厅与庭院落地、石道无水纹、入水、移动、静止、离水消退和重生。仅在测试中将每季缩短为 5 秒 | 否 |
 | CourtyardLighting.Export | 烘焙日照、生成预览并通过 SDK 导出本地 Windows 测试包，不上传世界 | 是 |
 
