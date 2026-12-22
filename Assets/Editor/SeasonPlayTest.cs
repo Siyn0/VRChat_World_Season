@@ -244,10 +244,14 @@ public static class SeasonPlayTest
                 heldAngle=DialAngle();
                 var button=GameObject.Find("Looking Glass").GetComponent<UdonBehaviour>();
                 Expect(!((GameObject)button.GetProgramVariable("mirror")).activeSelf,"mirror initially off");
+                // Batch mode can leave ClientSim's MenuCanvas in front of the spawn.
+                // Test the world, including its triggers, without the SDK's internal UI.
+                int worldMask=Physics.DefaultRaycastLayers & ~LayerMask.GetMask("InternalUI");
                 var eye=player.GetPosition()+Vector3.up*1.58f;
                 var aim=button.GetComponent<Collider>().bounds.center-eye;
-                Expect(Physics.Raycast(eye,aim,out var hit,button.proximity) && hit.transform==button.transform,
-                    "reachable from spawn");
+                bool found=Physics.Raycast(eye,aim,out var hit,button.proximity,worldMask);
+                Expect(found && hit.transform==button.transform,
+                    "reachable from spawn, first hit "+(found?hit.transform.name:"none"));
                 button.Interact();
                 // Wait for the SDK mirror camera to initialize before checking the pixels.
                 until=Time.time+.6f;
