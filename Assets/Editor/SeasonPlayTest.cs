@@ -151,7 +151,10 @@ public static class SeasonPlayTest
                 for(int i=0;i<6;i++)buttons[i]=GameObject.Find("Switch "+i).GetComponent<UdonBehaviour>();
                 orchard=GameObject.Find("Orchard").GetComponent<Renderer>();
                 pool=GameObject.Find("Tarn").GetComponent<Renderer>().sharedMaterial;
-                music=GameObject.Find("FourSeasons").GetComponent<AudioSource>();
+                music=(AudioSource)clock.GetProgramVariable("music");
+                Expect(music && music.clip && music.playOnAwake && music.loop && music.isPlaying,
+                    "background music autoplay and loop");
+                Debug.Log("SEASON BGM "+music.clip.name+" "+music.clip.length+"s channels="+music.clip.channels);
                 hand=GameObject.Find("Hand").transform;
                 rest=hand.localRotation;
                 Verify(0);
@@ -172,12 +175,16 @@ public static class SeasonPlayTest
                 Expect(music.mute,"local music off");
                 buttons[5].Interact();
                 Expect(!music.mute,"local music on");
+                // Cross the end of the stream during the first seasonal transition.
+                music.time=music.clip.length-1.5f;
                 buttons[4].Interact();
                 Expect((bool)clock.GetProgramVariable("paused"),"pause");
                 clock.SetProgramVariable("secondsPerSeason",5);
                 buttons[1].Interact();
                 until=Time.time+5.9f;
             }else if(step<=4){
+                if(step==1)Expect(music.isPlaying && music.time<music.clip.length*.5f,
+                    "music looped to "+music.time+"s");
                 Verify(step%4);
                 if(step==4){
                     buttons[4].Interact();

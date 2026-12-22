@@ -15,7 +15,9 @@
 
 点击[岁时仪右侧](ArtSource/Mirror/Desk.png)的[黄铜台镜](ArtSource/Mirror/LookingGlass.png)，打开面向庭院的[半透明镜子](ArtSource/Mirror/MirrorClientSim.png)。台镜顶部的宝石亮起青绿色时表示已开启。走到桌子侧面可以看清全身，再点台镜就能关闭。每位玩家进入时默认关闭，各自独立控制。
 
-房间共享季节和暂停状态。[SeasonClock](Assets/Season/Udon/SeasonClock.cs) 通过 Udon 手动同步起始季节、暂停标记和服务器时间戳。指针、齿轮、换色、飘落和音效在本地表现。春天的飘粒和夏夜的萤光分别保留约三成和四分之一，秋叶与冬雪保持原密度。阔叶树入冬落叶，回春时从叶柄向外长出新叶，针叶树保留。背景音乐和两段音效由[原创配乐脚本](ArtSource/Courtyard/score.py)生成。
+房间共享季节和暂停状态。[SeasonClock](Assets/Season/Udon/SeasonClock.cs) 通过 Udon 手动同步起始季节、暂停标记和服务器时间戳。指针、齿轮、换色、飘落和音效在本地表现。春天的飘粒和夏夜的萤光分别保留约三成和四分之一，秋叶与冬雪保持原密度。阔叶树入冬落叶，回春时从叶柄向外长出新叶，针叶树保留。
+
+背景音乐循环播放桜庭統的《[Majula](Assets/Season/Audio/Majula.mp3)》。风铃、发条音效和备用曲目 FourSeasons 由[原创配乐脚本](ArtSource/Courtyard/score.py)生成。
 
 ## 本地开发
 
