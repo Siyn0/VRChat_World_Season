@@ -214,6 +214,19 @@ public static class SeasonStage
         Shot("Facade",new V(.15f,1.5f,13.52f),new V(0,6.05f,0),77);
         Shot("Dial",new V(.18f,1.44f,-1.72f),new V(-.13f,1.06f,-.93f),46);
         Shot("LookingGlass",new V(.31f,1.33f,-1.64f),new V(.236f,1.024f,-.96f),40);
+        // Compare both states from the same seat without changing the saved material.
+        var stand=button.GetComponent<Renderer>();
+        var original=stand.sharedMaterial;
+        if(!original.GetTexture("_Hall"))throw new Exception("Missing table mirror reflection");
+        var sample=new Material(original);
+        stand.sharedMaterial=sample;
+        V deskEye=new V(0,1.43f,-2.42f),deskAim=new V(0,1.165f,-.94f);
+        Shot("Desk",deskEye,deskAim,47);
+        sample.SetFloat("_Lit",1);
+        Shot("DeskOn",deskEye,deskAim,47);
+        stand.sharedMaterial=original;
+        Object.DestroyImmediate(sample);
+        if(ShaderUtil.ShaderHasError(original.shader))throw new Exception("Looking glass shader error");
         for(int i=0;i<4;i++){
             var w=Vector4.zero; w[i]=1; temp.SetVector("_Seasons",w);
             lake.SetVector("_Seasons",w);

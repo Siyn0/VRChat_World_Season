@@ -26,6 +26,51 @@ public static class GalleryMirrorSetup
         return m;
     }
 
+    // Capture the stone hall once for the small convex switch. Only the large player
+    // mirror needs a live reflection camera.
+    public static void BakeHallReflection()
+    {
+        EditorSceneManager.OpenScene(Dir+"Scenes/Season.unity");
+        var stand=Object.FindObjectOfType<GalleryMirrorSwitch>().GetComponent<Renderer>();
+        var cam=new GameObject("Table mirror capture").AddComponent<Camera>();
+        cam.enabled=false;
+        cam.transform.position=stand.transform.TransformPoint(new V(0,.228f,-.016f));
+        cam.nearClipPlane=.025f;
+        cam.farClipPlane=350;
+        cam.allowHDR=false;
+        const string path=Dir+"Models/HallReflection.cubemap";
+        var cube=new Cubemap(128,TextureFormat.RGBA32,true){name="HallReflection"};
+        stand.enabled=false;
+        try
+        {
+            if(!cam.RenderToCubemap(cube))throw new Exception("Table mirror capture failed");
+            cube.wrapMode=TextureWrapMode.Clamp;
+            cube.filterMode=FilterMode.Trilinear;
+            cube.Apply(true,false);
+            var saved=AssetDatabase.LoadAssetAtPath<Cubemap>(path);
+            if(!saved)AssetDatabase.CreateAsset(cube,path);
+            else
+            {
+                EditorUtility.CopySerialized(cube,saved);
+                AssetDatabase.SaveAssetIfDirty(saved);
+            }
+            saved=AssetDatabase.LoadAssetAtPath<Cubemap>(path);
+            if(!saved)throw new Exception("Missing baked reflection");
+            var finish=stand.sharedMaterial;
+            finish.SetTexture("_Hall",saved);
+            EditorUtility.SetDirty(finish);
+            AssetDatabase.SaveAssetIfDirty(finish);
+            Debug.Log("SEASON hall reflection baked");
+        }
+        finally
+        {
+            if(cube && !AssetDatabase.Contains(cube))Object.DestroyImmediate(cube);
+            stand.enabled=true;
+            Object.DestroyImmediate(cam.gameObject);
+        }
+        SeasonStage.Preview();
+    }
+
     // One-time installation. Keep the scene self-contained even without the SDK samples folder.
     public static void Install()
     {

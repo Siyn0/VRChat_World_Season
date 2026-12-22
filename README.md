@@ -13,7 +13,7 @@
 
 走近桌子，瞄准岁时仪的樱花、绿叶、枫叶或雪花就能换季。庭院每 3 分钟自动换季，一轮 12 分钟。按右侧旋钮可暂停或继续循环。暂停时仍可选季节，选季或恢复循环会从该季重新计时。拨动左侧风铃可开关自己的音乐。
 
-点击岁时仪右侧的[黄铜台镜](ArtSource/Mirror/LookingGlass.png)，打开面向庭院的[半透明镜子](ArtSource/Mirror/MirrorClientSim.png)。台镜亮蓝时表示已开启。走到桌子侧面可以看清全身，再点台镜就能关闭。每位玩家进入时默认关闭，各自独立控制。
+点击[岁时仪右侧](ArtSource/Mirror/Desk.png)的[黄铜台镜](ArtSource/Mirror/LookingGlass.png)，打开面向庭院的[半透明镜子](ArtSource/Mirror/MirrorClientSim.png)。台镜顶部的宝石亮起青绿色时表示已开启。走到桌子侧面可以看清全身，再点台镜就能关闭。每位玩家进入时默认关闭，各自独立控制。
 
 房间共享季节和暂停状态。[SeasonClock](Assets/Season/Udon/SeasonClock.cs) 通过 Udon 手动同步起始季节、暂停标记和服务器时间戳。指针、齿轮、换色、飘落和音效在本地表现。春天的飘粒和夏夜的萤光分别保留约三成和四分之一，秋叶与冬雪保持原密度。阔叶树入冬落叶，回春时从叶柄向外长出新叶，针叶树保留。背景音乐和两段音效由[原创配乐脚本](ArtSource/Courtyard/score.py)生成。
 
@@ -45,6 +45,7 @@
 | 方法名 | 用途 | 追加 -quit |
 | --- | --- | --- |
 | CourtyardLighting.Bake | 按当前布局重新烘焙太阳阴影并生成预览 | 是 |
+| GalleryMirrorSetup.BakeHallReflection | 台镜使用静态大厅倒影。移动台镜或改动大厅后，用此方法重新烘焙倒影并生成预览 | 是 |
 | SeasonStage.Preview | 检查出生点、石道通行、交互射线和资源引用，将预览输出到 Logs | 是 |
 | SeasonPlayTest.Run | ClientSim 触发 Udon 交互，检查台镜开关、本地和远端图层反射及院景透明度，验证暂停、选季、指针、音乐、自动循环、大厅与庭院落地、石道无水纹、入水、移动、静止、离水消退和重生。仅在测试中将每季缩短为 5 秒 | 否 |
 | CourtyardLighting.Export | 烘焙日照、生成预览并通过 SDK 导出本地 Windows 测试包，不上传世界 | 是 |
