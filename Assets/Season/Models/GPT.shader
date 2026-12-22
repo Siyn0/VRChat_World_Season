@@ -120,14 +120,17 @@ Shader "Season/GPT"
         {
             Output o=pose(v);
             int k=(int)o.finish.x;
-            // The open hair sheets carry ink on their two long UV edges instead.
-            float width=(k==0 || k==6 || k==10 || k==12)?.003:.0046;
+            float width=(k==0 || k==6 || k==10)?.003:.0046;
             o.pos=UnityObjectToClipPos(o.local+o.normal*width);
-            if(k==2 || k==3 || k==12 || (k==14 && o.local.y>.17))o.pos=float4(0,0,0,1);
             return o;
         }
         half4 outlineColor(Output i):SV_Target
         {
+            // Hair edges, inner ears and upper lace have their own shading.
+            // Discard pixels here. Moving individual vertices to clip-space
+            // centre stretches any triangle crossing the mask to the reticle.
+            int k=(int)round(i.finish.x);
+            if(k==2 || k==3 || k==12 || (k==14 && i.local.y>.1))discard;
             return half4(GammaToLinearSpace(violet*_Brightness),1);
         }
         float ink(float d,float aa) { return 1-smoothstep(-aa,aa,d); }

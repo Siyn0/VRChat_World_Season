@@ -127,7 +127,11 @@ def profile(knots, finish, n=64, folds=0):
             x=(w+wave)*sin(a)
             depth=(d+wave)*cos(a)
             if finish==FACE and depth>0:
-                depth=d*sqrt(max(0,1-abs(sin(a))**2.75))
+                # Keep the eye area broad, then round the cheeks into the chin.
+                jaw=min(1,max(0,(y-462)/58))
+                depth=d*sqrt(max(0,1-abs(sin(a))**(2.75-.75*jaw)))
+                nose=max(0,1-(x/24)**2-((y-462)/16)**2)
+                depth+=4*nose*nose
             if finish==LACE:
                 y0=y+.57*wave
                 row.append((V((x,y0,z+depth)),(sin(a)*2,(y-566)/42)))
@@ -138,10 +142,13 @@ def profile(knots, finish, n=64, folds=0):
 
 
 def head():
+    # Follow the mouth, the shallow dip below the lip, and the chin.
+    # Move the closing rings forward so the jaw turns back under the face.
     profile([(200,0,9,9,0),(248,0,115,124,0),(320,0,156,158,0),
-             (397,8,164,164,0),(449,17,155,147,0),(480,23,136,125,0),
-             (504,31,105,96,0),(518,36,69,63,0),(524,40,21,20,0),
-             (524,41,2,2,0)], FACE,96)
+             (397,8,164,164,0),(449,17,155,147,0),(460,19,151,144,0),
+             (469,22,145,140,0),(481,28,135,133,0),(494,38,120,117,0),
+             (504,50,102,105,0),(514,59,81,92,0),(522,74,56,65,0),
+             (526,89,30,36,0),(527,102,2,2,0)], FACE,96)
     # The scalp ends behind the fringe, above the eyes.
     rows=[]
     for i in range(32):

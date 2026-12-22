@@ -146,7 +146,7 @@ public static class SeasonStage
             cam.Render();
             RenderTexture.active=cam.targetTexture;
             image.ReadPixels(new Rect(0,0,image.width,image.height),0,0,false);
-            File.WriteAllBytes("Logs/"+name+".png",image.EncodeToPNG());
+            if(name!=null)File.WriteAllBytes("Logs/"+name+".png",image.EncodeToPNG());
         }
         finally { RenderTexture.active=previous; }
     }
@@ -185,6 +185,22 @@ public static class SeasonStage
             sample.SetFloat("_PreviewTime",time);
             Frame(cam,image,name);
         }
+        // Pan off the shoulder. The centre of this view is empty of GPT, even
+        // when waving. Compare against the same frame without the companion.
+        void CheckPan()
+        {
+            Color[] CentrePixels() => image.GetPixels(image.width/2-128,image.height/2-128,256,256);
+            var visible=CentrePixels();
+            renderer.enabled=false;
+            try { Frame(cam,image,null); }
+            finally { renderer.enabled=true; }
+            var hidden=CentrePixels();
+            int changed=0;
+            for(int i=0;i<visible.Length;i++)
+                if(((Vector4)(visible[i]-hidden[i])).sqrMagnitude>.01f)changed++;
+            Debug.Log($"SEASON GPT off-axis centre changed pixels: {changed}");
+            if(changed>8)throw new Exception("GPT geometry reached the crosshair after panning away");
+        }
         try {
             renderer.sharedMaterial=sample;
             cam.targetTexture=rt;
@@ -195,6 +211,12 @@ public static class SeasonStage
             Shot("GPTFront",new V(.03f,.345f,-3.72f),centre,18,0);
             Shot("GPTHigh",new V(-.76f,1.06f,-1.61f),centre,46,2.7f);
             Shot("GPTSide",new V(1.35f,.46f,-1.01f),centre,48,3.5f);
+            V profileEye=new V(.81f,.365f,-.151f);
+            Shot("GPTProfile",profileEye,new V(0,.328f,-.095f),42,.2f);
+            Shot("GPTPan",profileEye,new V(0,.425f,-.55f),58,.2f);
+            CheckPan();
+            Shot("GPTPanLeft",new V(-.81f,.365f,-.151f),new V(0,.425f,-.55f),58,1.5f);
+            CheckPan();
             Shot("GPTNear",new V(-1.11f,1.05f,-2.23f),centre,30,1.7f);
             Shot("GPTSeat",new V(-1.4f,1,-3.28f),new V(-.56f,.25f,0),41,5);
             if(motion){
