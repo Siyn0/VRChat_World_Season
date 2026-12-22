@@ -231,6 +231,10 @@ Shader "Season/Courtyard"
                 tint*=.77+.33*r+.24*(1-smoothstep(.001,.026,vein))+.17*rim+.12*noise(q*11);
             }
             if(k==28)tint=float3(.88,.747,.498);
+            if(k==31){
+                float dust=tex2D(_Stone,p.xz*3.5).r;
+                tint=float3(.48,.49,.505)*(.84+.64*dust+.14*noise(215*p.xz+seed));
+            }
             if(k==19)tint=float3(.14,.187,.159)*(.7+seed*.55);
             if(k==20)tint=year(float3(.456,.417,.273),float3(.24,.359,.185),float3(.938,.639,.164),float3(.53,.57,.583))*(.7+.49*seed);
             if(k==21)tint=year(float3(1.08,.063,.029),float3(.406,.517,.93),float3(1.14,.736,.153),float3(1,.88,.77));
@@ -256,11 +260,18 @@ Shader "Season/Courtyard"
                 glow+=4.6/(1+dot(under,under));
                 col+=float3(1,.589,.261)*tint*glow*(k==15?.37:(k==28?.26:.88));
                 // The suspended flame lights the inlay and the relief of the stone.
-                if(k==10 || k==15){
+                if(k==10 || k==15 || k==31){
                     float3 toFlame=float3(0,.38,-7.1)-p;
                     float d2=dot(toFlame,toFlame);
-                    float spill=exp2(-1.64*d2)*(.94+.48*saturate(dot(n,toFlame)*rsqrt(d2+.001)));
-                    col+=tint*float3(1,.876,.59)*spill*(k==15?.42:1.12);
+                    float facing=saturate(dot(n,toFlame)*rsqrt(d2+.001));
+                    if(k==31){
+                        float lightness=i.data.z*(.69+1.28*facing)*(.77+2.6*p.y);
+                        col+=tint*float3(1,.92,.73)*lightness;
+                    }else{
+                        float spill=exp2(-1.64*d2)*(.94+.48*facing);
+                        col+=tint*float3(1,.876,.59)*spill*(k==15?.42:1.12);
+                        if(k==10)col*=.48+.52*smoothstep(.245,.412,length(toFlame.xz));
+                    }
                 }
                 // Warm scatter around each aisle flame seen against the local stone.
                 if(!reflected){

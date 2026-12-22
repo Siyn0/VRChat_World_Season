@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using static UnityEngine.Mathf;
 using V = UnityEngine.Vector3;
 
-[ScriptedImporter(8, "grove")]
+[ScriptedImporter(10, "grove")]
 public class CourtyardMesh : ScriptedImporter
 {
     public override void OnImportAsset(AssetImportContext ctx)

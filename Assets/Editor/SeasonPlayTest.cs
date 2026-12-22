@@ -79,19 +79,21 @@ public static class SeasonPlayTest
             camera.fieldOfView=74;
             foreach(float distance in new[]{8.5f,.6f}){
                 camera.transform.position=grace.transform.position+new Vector3(0,1.4f,distance);
-                camera.transform.LookAt(grace.transform.position+Vector3.up*1.16f);
-                // Both renders occur in the same frame. Remove just the upper current
-                // to exclude the flame, floor arcs and candles from the pixel count.
-                test.SetFloat("_Guidance",original.GetFloat("_Guidance"));
-                sample();
-                var lit=frame.GetPixels32();
-                test.SetFloat("_Guidance",0);
-                sample();
-                var unlit=frame.GetPixels32();
-                int count=0;
-                for(int i=0;i<lit.Length;i++)
-                    if(lit[i].r>unlit[i].r+24)count++;
-                Expect(count>30,"guidance at "+distance+"m, lit pixels "+count);
+                // Look along each ribbon and isolate its contribution in the same frame.
+                foreach(string ribbon in new[]{"_Guidance","_LowGuidance"}){
+                    var bend=ribbon=="_Guidance"?new Vector3(.81f,1.16f,-1.08f):new Vector3(-1.12f,.88f,.13f);
+                    camera.transform.LookAt(grace.transform.position+bend);
+                    sample();
+                    var lit=frame.GetPixels32();
+                    test.SetFloat(ribbon,0);
+                    sample();
+                    var unlit=frame.GetPixels32();
+                    test.SetFloat(ribbon,original.GetFloat(ribbon));
+                    int count=0;
+                    for(int i=0;i<lit.Length;i++)
+                        if(lit[i].r>unlit[i].r+24)count++;
+                    Expect(count>30,ribbon+" at "+distance+"m, lit pixels "+count);
+                }
             }
         }
         finally

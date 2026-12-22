@@ -246,5 +246,6 @@ internal sealed partial class Vale
             if(i%8==0)Pipe(a,chandelier+Y*4.96f,.019f,.019f,Gold,6);
         }
         Pipe(chandelier+Y*4.86f,chandelier+Y*6,.08f,.08f,Gold);
+        AshBed();
     }
 }
