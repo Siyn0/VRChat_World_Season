@@ -64,13 +64,15 @@ Shader "Season/GPT"
             float breath=sin(1.53*t)+.21*sin(3.06*t);
             float turn=clamp(dir.x,-.7,.7)*hello;
             float pitch=clamp(dir.y,-.25,.53)*hello;
-            o.look=float4(turn,pitch,hello,v.vertex.z);
+            o.look=float4(turn,pitch,0,v.vertex.z);
 
             if(group==1 || group==3){
                 float w=group==1?1:smoothstep(.19,.37,p.y);
                 float roll=w*(.024*sin(t*1.12)-.062*hello);
                 float nod=w*(.016*breath+.68*pitch);
                 float yaw=w*(.026*sin(t*.7)+.48*turn);
+                // Both stereo views use one signed angle relative to the face.
+                o.look.z=rotate2(dir.xz,-yaw).x;
                 float3 pivot=float3(0,.41,0);
                 p-=pivot;
                 p.xy=rotate2(p.xy,roll);
@@ -144,6 +146,13 @@ Shader "Season/GPT"
             // Positions use the axes and proportions of the original portrait.
             float aa=clamp(.45*length(fwidth(uv)),.45,7);
             float2 p=float2(abs(uv.x),438-uv.y);
+            // The small wash below the tip reads strongest in profile.
+            float side=smoothstep(.55,.97,abs(gaze.z));
+            float2 nose=float2(p.x/lerp(5,10,side),(uv.y-466+.16*p.x)/3);
+            float shadow=exp2(-dot(nose,nose));
+            skin=lerp(skin,float3(.63,.33,.45),lerp(.15,.48,side)*shadow);
+            float2 glint=float2(uv.x+1.6,uv.y-460);
+            skin+=float3(.042,.056,.051)*exp2(-.11*dot(glint,glint));
             float2 cheek=(p-float2(84,-46))/float2(33,23);
             skin=lerp(skin,float3(1,.64,.67),.68*exp2(-1.25*dot(cheek,cheek)));
             for(int j=-1;j<=1;j++){
@@ -155,8 +164,15 @@ Shader "Season/GPT"
             skin=lerp(skin,float3(.45,.35,.71),ink(max(abs(q.x)-24,brow),aa));
             float lid=abs(q.y-41+.013*(q.x+13)*(q.x+13))-1.9;
             skin=lerp(skin,float3(1,.58,.65),ink(max(abs(q.x+13)-13,lid),aa));
-            float mouth=abs(p.y+48-.075*(p.x-8)*(p.x-8))-2.1;
-            skin=lerp(skin,float3(1,.49,.58),ink(max(p.x-17,mouth),aa));
+            // Foreshorten the smile into a single small stroke at the lip.
+            float profile=smoothstep(.83,.98,abs(gaze.z));
+            float halfWidth=lerp(17,7.5,profile);
+            float uLip=(uv.x-22.5*sign(gaze.z)*profile)/halfWidth;
+            float arch=17*abs(uLip)-8;
+            float curve=lerp(48-.075*arch*arch,48+1.1*sign(gaze.z)*uLip,profile);
+            float thicknessLip=lerp(2.1,1.7*saturate(1-uLip*uLip),profile);
+            float mouth=ink(max(halfWidth*(abs(uLip)-1),abs(p.y+curve)-thicknessLip),aa);
+            skin=lerp(skin,lerp(float3(1,.49,.58),violet,profile*.83),mouth);
 
             float beat=frac(t/8)*8;
             float blink=1-smoothstep(.028,.148,min(abs(beat-2.7),min(abs(beat-6.67),abs(beat-7.03))));

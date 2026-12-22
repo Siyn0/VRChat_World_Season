@@ -117,21 +117,24 @@ def lock(knots, side=1, shade=HAIR, steps=5, cols=12):
 
 
 def profile(knots, finish, n=64, folds=0):
-    # height, centre depth, width, depth, flute amplitude
+    # Last coordinate controls the nose in face sections and folds in cloth.
     rows=[]
-    for y,z,w,d,flute in spline(knots,4):
+    for y,z,w,d,relief in spline(knots,4):
         row=[]
         for j in range(n):
             a=2*pi*j/n
-            wave=flute*cos(folds*a)
+            if finish==FACE:
+                # Concentrate samples along the bridge and tip of the nose.
+                a-=.5*sin(a)
+            wave=0 if finish==FACE else relief*cos(folds*a)
             x=(w+wave)*sin(a)
             depth=(d+wave)*cos(a)
             if finish==FACE and depth>0:
                 # Keep the eye area broad, then round the cheeks into the chin.
                 jaw=min(1,max(0,(y-462)/58))
                 depth=d*sqrt(max(0,1-abs(sin(a))**(2.75-.75*jaw)))
-                nose=max(0,1-(x/24)**2-((y-462)/16)**2)
-                depth+=4*nose*nose
+                # Blend into the cheeks with zero slope along both sides.
+                depth+=relief*max(0,1-(x/24)**2)**2
             if finish==LACE:
                 y0=y+.57*wave
                 row.append((V((x,y0,z+depth)),(sin(a)*2,(y-566)/42)))
@@ -142,13 +145,18 @@ def profile(knots, finish, n=64, folds=0):
 
 
 def head():
-    # Follow the mouth, the shallow dip below the lip, and the chin.
-    # Move the closing rings forward so the jaw turns back under the face.
+    # A gradual bridge, short upturned tip and steep underside, all part of
+    # the face surface. The final rings roll back under the chin.
     profile([(200,0,9,9,0),(248,0,115,124,0),(320,0,156,158,0),
-             (397,8,164,164,0),(449,17,155,147,0),(460,19,151,144,0),
-             (469,22,145,140,0),(481,28,135,133,0),(494,38,120,117,0),
+             (397,8,164,164,0),(428,13,160,154,0),(442,16,157,149,.4),
+             (448,17,155.5,147.3,2.1),(451,17.4,154,146.5,4),
+             (455,18,153,145.5,8.3),
+             (460,19,151,144,15),(462,19.5,150,143.3,17.7),
+             (464,20,149,142.6,17.5),(469,22,145,140,14.4),
+             (476,25,140,136.5,9.1),(482,29,134,131.5,7.4),
+             (487,32,128,126,4.8),(494,38,120,117,1.2),
              (504,50,102,105,0),(514,59,81,92,0),(522,74,56,65,0),
-             (526,89,30,36,0),(527,102,2,2,0)], FACE,96)
+             (526,89,30,36,0),(527,102,2,2,0)], FACE,160)
     # The scalp ends behind the fringe, above the eyes.
     rows=[]
     for i in range(32):
