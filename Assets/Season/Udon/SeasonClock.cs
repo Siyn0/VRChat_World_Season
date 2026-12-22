@@ -2,7 +2,7 @@ using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
 
-// The instance shares an epoch and a starting season, not the animation frames.
+// Clients reconstruct the dial from a shared time and position in milliseconds.
 [UdonBehaviourSyncMode(BehaviourSyncMode.Manual)]
 public class SeasonClock : UdonSharpBehaviour
 {
@@ -20,7 +20,7 @@ public class SeasonClock : UdonSharpBehaviour
 
     [UdonSynced] private bool initialized;
     [UdonSynced] private bool paused;
-    [UdonSynced] private int startSeason;
+    [UdonSynced] private int positionMs;
     [UdonSynced] private int epoch;
 
     private int current = -1;
@@ -28,14 +28,14 @@ public class SeasonClock : UdonSharpBehaviour
     private Material[] paints;
     private Quaternion tilt;
     private Vector3[] rest;
-    private float startAngle;
+    private SeasonControl pauseControl;
     private float angle;
-    private float destination;
+    private float handOffset;
+    private float settingAt = -10f;
     private Vector4 weights;
     private Vector4 from;
     private Vector4 target;
     private float transition = -10f;
-    private float nextCheck;
     private float windAt = -10f;
     private float bellAt = -10f;
     private Quaternion paperRest;
@@ -55,6 +55,7 @@ public class SeasonClock : UdonSharpBehaviour
     private void Start()
     {
         tilt = hand.localRotation;
+        pauseControl = crown.GetComponentInChildren<SeasonControl>();
         rest = new Vector3[4];
         for (int i = 0; i < 4; i++) rest[i] = seals[i].localPosition;
         paints = new Material[seasonalMeshes.Length];
@@ -73,15 +74,17 @@ public class SeasonClock : UdonSharpBehaviour
             epoch = Networking.GetServerTimeInMilliseconds();
             RequestSerialization();
         }
-        RefreshClock();
+        RefreshClock(false);
     }
 
-    private int SeasonNow()
+    private int PositionAt(int serverTime, int seasonMs)
     {
-        if (paused || !initialized) return startSeason;
+        if (paused || !initialized) return positionMs;
+        // The -7/3 gears return to their original orientation after three dial turns.
+        int period = 12 * seasonMs;
         // Subtract as signed milliseconds first so a server clock wrap is harmless.
-        int elapsed = Networking.GetServerTimeInMilliseconds() - epoch;
-        return (startSeason + Mathf.Max(0, elapsed) / (1000 * secondsPerSeason)) % 4;
+        int elapsed = serverTime - epoch;
+        return (positionMs + Mathf.Max(0, elapsed) % period) % period;
     }
 
     public void Choose(int index)
@@ -96,39 +99,67 @@ public class SeasonClock : UdonSharpBehaviour
         }
         if (!Networking.IsOwner(gameObject)) Networking.SetOwner(Networking.LocalPlayer, gameObject);
         if (!Networking.IsOwner(gameObject)) return;
-        startSeason = index < 4 ? index : SeasonNow();
-        if (index == 4) paused = !paused;
+        int serverTime = Networking.GetServerTimeInMilliseconds();
+        int seasonMs = Mathf.Max(1, secondsPerSeason) * 1000;
+        int position = PositionAt(serverTime, seasonMs);
+        if (index == 4)
+        {
+            positionMs = position;
+            paused = !paused;
+        }
+        else
+        {
+            // Advance to the selected mark. Selecting the same season restarts it.
+            int slot = position / seasonMs;
+            int advance = (index - slot % 4 + 4) % 4;
+            positionMs = (slot + advance) % 12 * seasonMs;
+        }
         initialized = true;
-        epoch = Networking.GetServerTimeInMilliseconds();
+        epoch = serverTime;
         RequestSerialization();
-        RefreshClock();
+        RefreshClock(true);
     }
 
     public override void OnDeserialization()
     {
-        if (ready) RefreshClock();
+        if (ready) RefreshClock(true);
     }
 
-    private void RefreshClock()
+    private void RefreshClock(bool resync)
     {
         if (!initialized) return;
-        int n = SeasonNow();
-        if (lastPause != paused)
+        int seasonMs = Mathf.Max(1, secondsPerSeason) * 1000;
+        int position = PositionAt(Networking.GetServerTimeInMilliseconds(), seasonMs);
+        int n = position / seasonMs % 4;
+        float degrees = 90f * (position / (float)seasonMs);
+        bool pauseChanged = lastPause != paused;
+        if (current < 0 || pauseChanged)
         {
+            pauseControl.InteractionText = paused ? "当前：暂停" : "当前：流动";
             lastPause = paused;
             if (current >= 0) { windAt = Time.time; mechanism.Play(); }
         }
+        // Only a manual setting needs easing. The target keeps moving during it.
+        if (resync && current >= 0 && !pauseChanged)
+        {
+            handOffset = Mathf.Repeat(angle - degrees + 540f, 1080f) - 540f;
+            settingAt = Time.time;
+        }
+        if (settingAt >= 0f)
+        {
+            float fraction = (Time.time - settingAt) / 2.2f;
+            degrees += handOffset * (1f - Mathf.SmoothStep(0f, 1f, fraction));
+            if (fraction >= 1f) settingAt = -10f;
+        }
+        Pose(degrees);
         if (n == current) return;
         target = new Vector4(n == 0 ? 1 : 0, n == 1 ? 1 : 0, n == 2 ? 1 : 0, n == 3 ? 1 : 0);
         if (current < 0)
         {
             Paint(target);
-            Pose(n * 90f);
         }
         else
         {
-            startAngle = angle;
-            destination = angle + Mathf.Repeat(n * 90f - angle, 360f);
             from = weights;
             transition = Time.time;
             mechanism.Play();
@@ -146,8 +177,10 @@ public class SeasonClock : UdonSharpBehaviour
     {
         angle = degrees;
         hand.localRotation = tilt * Quaternion.Euler(0f, degrees, 0f);
+        Quaternion small = tilt * Quaternion.Euler(0f, degrees * 3f, 0f);
+        Quaternion large = tilt * Quaternion.Euler(0f, degrees * (-7f / 3f), 0f);
         for (int i = 0; i < gears.Length; i++)
-            gears[i].localRotation = tilt * Quaternion.Euler(0f, degrees * (i % 2 == 0 ? 3f : -7f / 3f), 0f);
+            gears[i].localRotation = i % 2 == 0 ? small : large;
     }
 
     private void AllocateVisitors(int capacity)
@@ -205,16 +238,10 @@ public class SeasonClock : UdonSharpBehaviour
                 if (now >= rippleEnd) rippleEnd = 0f;
             }
         }
-        if (now >= nextCheck)
-        {
-            nextCheck = now + .5f;
-            RefreshClock();
-        }
+        if (ready && (!paused || settingAt >= 0f)) RefreshClock(false);
         if (transition >= 0f)
         {
             float t = now - transition;
-            float a = Mathf.SmoothStep(0f, 1f, t / 2.2f);
-            Pose(Mathf.Lerp(startAngle, destination, a));
             Paint(Vector4.Lerp(from, target, Mathf.SmoothStep(0f, 1f, t / 3.6f)));
             float press = .006f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / .45f));
             for (int i = 0; i < 4; i++)
