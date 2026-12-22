@@ -2,7 +2,7 @@
 from pathlib import Path
 
 import bpy
-from math import sin, cos, pi, radians, sqrt, exp
+from math import sin, cos, pi, sqrt
 from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 
@@ -10,22 +10,16 @@ from mathutils.bvhtree import BVHTree
 ROOT = Path(__file__).resolve().parents[2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
-# Sculpt in millimetres, facing +Z, Y up. The origin rests on the cushion.
-# UV0 contains the finish and ambient occlusion. UV1 stays in the rest pose.
-SKIN, FACE, HAIR, LILAC, WHITE, RIBBON, FLOUNCE, HORN, TAIL, FIN, PETAL, GOLD, PEACH, DRESS, LACE, SATIN = range(16)
+# Coordinates follow Snow.png. The vertical axis runs downwards from the top of
+# the illustration, x is measured from its centre line and z points at the viewer.
+# The seated pose folds the legs at the cushion and drapes the skirt over the edge.
+UNIT = .00083
+SEAT = 850
+SKIN, FACE, HAIR, UNDER, WHITE, BOW, LILAC, HORN, TAIL, FIN, PETAL, CUFF, EAR, DRESS, LACE, CAP = range(16)
 points, faces, tags, detail = [], [], [], []
-X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
-
-# Upper four bits are motion groups, see GPT.shader.
+X, Y, Z = V((1,0,0)), V((0,1,0)), V((0,0,1))
 BODY, HEAD, WAVE, CASCADE, FEET = 0,16,32,48,64
 group = BODY
-pivot = V((54,554,38))
-tilt = (Matrix.Rotation(radians(-9),3,'Z') @ Matrix.Rotation(radians(-8),3,'Y')
-        @ Matrix.Rotation(radians(-10),3,'X'))
-
-
-def head_point(p):
-    return pivot + tilt @ (V(p)-Y*100)
 
 
 def spline(knots, steps):
@@ -46,8 +40,6 @@ def surface(rows, finish, flip=False, caps=True, closed=True):
     for i, row in enumerate(rows):
         n = len(row)
         for j, (p, uv) in enumerate(row):
-            if group == HEAD:
-                p = head_point(p)
             points.append(p)
             tags.append(finish + group)
             detail.append(uv)
@@ -78,7 +70,7 @@ def ball(centre, size, finish, rot=None, n=20, rings=12, flutes=0):
 
 
 def strand(knots, finish, depth=1., n=14, steps=5, guide=Z, ridge=0):
-    """Sweep a tapered curl along its transported frame. Knot = x,y,z,half width."""
+    """Tapered sweep for horns, limbs and trims. Knot = x,y,z,half width."""
     samples = list(spline(knots, steps))
     path = [V(k[:3]) for k in samples]
     rows = []
@@ -94,366 +86,372 @@ def strand(knots, finish, depth=1., n=14, steps=5, guide=Z, ridge=0):
             a = 2*pi*j/n
             r = max(k[3], .15)
             offset = wide*cos(a) + deep*depth*sin(a)*(1-ridge*cos(6*a))
-            row.append((p+offset*r, (cos(a), i/(len(path)-1))))
+            t=i/(len(path)-1)
+            row.append((p+offset*r,(cos(a),t)))
         rows.append(row)
     surface(rows, finish)
 
 
 
-def sheet(knots, side=1, height=.36, guide=None, shade=HAIR, cols=10):
-    """Open hair sheet. Each section controls the ridge and two free borders."""
-    samples = list(spline(knots, 5))
-    path = [V(k[:3]) for k in samples]
+def lock(knots, side=1, shade=HAIR, steps=5, cols=12):
+    """Flow between two drawn edges, with signed height for the changing ridge.
+
+    Each section is two independent 3D points and a bow. Sections need not be
+    horizontal. Their tilt carries the cross section around the curl and back.
+    """
     rows = []
-    for i,p in enumerate(path):
-        tangent = (path[min(i+1,len(path)-1)]-path[max(0,i-1)]).normalized()
-        normal = guide or V((p.x,p.y-105,p.z))
-        wide = normal.cross(tangent).normalized()
-        out = tangent.cross(wide)
+    samples = list(spline(knots,steps))
+    for i,(x,y,z,b,c,d,h) in enumerate(samples):
         row = []
+        span = V((b-x,c-y,d-z))
+        t = i/(len(samples)-1)
         for j in range(cols+1):
-            u = j*2/cols-1
-            width = max(.04,samples[i][3 if u<0 else 4])
-            arc = height*width*(.85*u*u+.24*u**4+.04*sin(u*6))
-            v = p + wide*width*u - out*arc
-            row.append((V((side*v.x,v.y,v.z)), (u,i/(len(path)-1))))
+            u = j/cols
+            m = 2*u-1
+            rise = (1-m*m)*(1+.12*m+.044*sin(6*m+t*4))
+            pos = V((x,y,z)) + u*span + Z*(h*rise)
+            # The shader measures edge width in the portrait coordinate system.
+            row.append((V((pos.x*side,pos.y,pos.z)),(m,span.length*.5)))
         rows.append(row)
-    surface(rows,shade,flip=side>0,closed=False)
+    surface(rows,shade,flip=(side<0) != (sum(k[-1] for k in knots)<0),closed=False)
 
 
-def face():
-    # A pointed chin, mouth plane, full cheekbones, recessed eyes and a nose bridge.
-    profile = [(0,2,63,2),(5,21,54,18),(16,44,36,42),(29,61,20,62),
-               (44,73,9,77),(65,78,4,84),(93,80,2,88),(117,82,1,89),
-               (154,76,-2,76),(183,56,0,55),(196,26,1,26),(200,2,2,2)]
-    rows = []
-    for y,w,centre,d in spline(profile,5):
+def profile(knots, finish, n=64, folds=0):
+    # height, centre depth, width, depth, flute amplitude
+    rows=[]
+    for y,z,w,d,flute in spline(knots,4):
         row=[]
-        for j in range(96):
-            a = j*2*pi/96
-            x = w*sin(a)
-            z = centre+d*cos(a)
-            if cos(a)>0:
-                z += (11*exp(-(x/7.2)**2-((y-42)/7)**2)
-                      + 5*exp(-(x/8)**2-((y-52)/16)**2)
-                      + 3*exp(-(x/14)**2-((y-23)/5)**2)
-                      - 2.8*exp(-((abs(x)-33)/20)**2-((y-67)/13)**2)
-                      + 5.2*exp(-((abs(x)-40)/23)**2-((y-45)/14)**2))*cos(a)
-            row.append((V((x,y,z)),(x,y-65)))
+        for j in range(n):
+            a=2*pi*j/n
+            wave=flute*cos(folds*a)
+            x=(w+wave)*sin(a)
+            depth=(d+wave)*cos(a)
+            if finish==FACE and depth>0:
+                depth=d*sqrt(max(0,1-abs(sin(a))**2.75))
+            if finish==LACE:
+                y0=y+.57*wave
+                row.append((V((x,y0,z+depth)),(sin(a)*2,(y-566)/42)))
+            else:
+                row.append((V((x,y,z+depth)),(x,y)))
         rows.append(row)
-    surface(rows,FACE)
-    for s in (-1,1):
-        # Swept elf ears with a warm concha and a drop earring.
-        strand([(s*64,49,2,14),(s*82,53,2,17),(s*103,61,-4,9),(s*130,78,-21,.4)],SKIN,.53)
-        strand([(s*77,50,9,6),(s*87,54,10,9),(s*106,63,0,3),(s*116,69,-7,.3)],PEACH,.3)
-        ball((s*86,42,10),(4,4,4), GOLD,n=12,rings=6)
-        strand([(s*86,42,10,1),(s*87,25,11,.65),(s*87,17,11,.8)],GOLD,n=8)
-        strand([(s*87,24,11,.2),(s*87,12,11,4),(s*87,9,11,.3)],RIBBON,n=12)
-        strand([(58*s,169,14,14),(74*s,188,17,18),(78*s,207,14,13),
-                (75*s,224,12,8),(85*s,246,9,.3)],HORN,n=22)
-        for y,x,z,r in [(193,76,17,18),(203,78,15,15.5),(216,76,13,11)]:
-            ball((s*x,y,z),(r,1.6,r),GOLD if y==193 else PETAL,
-                 Matrix.Rotation(s*.24,3,'Z'),20,6)
+    surface(rows,finish,caps=finish!=LACE)
 
 
-def hair():
-    # Nested crown sections leave an irregular part. The low fringe divides
-    # only as it reaches the eyebrows, with wisps peeling off at the temples.
-    cap=[]
-    for i in range(22):
+def head():
+    profile([(200,0,9,9,0),(248,0,115,124,0),(320,0,156,158,0),
+             (397,8,164,164,0),(449,17,155,147,0),(480,23,136,125,0),
+             (504,31,105,96,0),(518,36,69,63,0),(524,40,21,20,0),
+             (524,41,2,2,0)], FACE,96)
+    # The scalp ends behind the fringe, above the eyes.
+    rows=[]
+    for i in range(32):
         row=[]
-        for j in range(80):
-            a = j*2*pi/80
-            start = -1.04+1.23*max(0,cos(a))**2
-            b = start+(pi/2-.003-start)*i/21
-            r = cos(b)*(1+.008*cos(19*a))
-            row.append((V((95*sin(a)*r,107+106*sin(b),-6+102*cos(a)*r)),
-                        (.72*sin(a*13),1-i/21)))
-        cap.append(row)
-    surface(cap,HAIR,caps=False)
+        for j in range(88):
+            a=j*2*pi/88
+            end=2.52-1.14*max(0,cos(a))**1.5
+            b=.005+end*i/31
+            r=sin(b)*(1+.008*cos(14*a))
+            row.append((V((233*sin(a)*r,354-203*cos(b),-31+205*cos(a)*r)),(cos(a),i/31)))
+        rows.append(row)
+    surface(rows,CAP,caps=False)
     for s in (-1,1):
-        sheet([(1,210,10,3,3),(37,206,44,20,24),(71,181,58,30,31),
-               (88,135,57,30,33),(93,95,44,23,22),(101,78,37,10,12),(122,83,26,.3,.3)],s)
-        sheet([(4,210,9,3,4),(31,208,49,14,17),(65,178,77,24,29),
-               (77,133,80,23,24),(76,78,68,20,22),(68,41,59,14,13),(49,21,65,.1,.1)],s)
-        sheet([(43,191,56,4,6),(79,160,63,9,13),(87,99,60,8,11),
-               (84,52,45,6,8),(76,22,43,4,6),(61,-4,58,.2,.2)],s)
-        sheet([(62,166,72,.1,.1),(78,119,83,6,8),(79,76,75,4,5),
-               (70,48,70,3,3),(53,35,72,.1,.1)],s,cols=6)
-        sheet([(6,209,15,6,8),(27,207,54,19,20),(52,181,87,25,26),
-               (57,132,106,24,23),(62,97,94,15,14),(74,70,74,.1,.2)],s)
-        sheet([(0,210,20,3,4),(16,205,65,13,20),(32,166,101,18,25),
-               (39,129,112,12,20),(48,102,103,7,9),(63,86+s*5,90,.2,.4)],s)
-        sheet([(19,198,61,.1,.2),(46,166,103,6,6),(50,121,113,3,3),(59,81,90,.1,.1)],s,cols=6)
-    sheet([(1,209,21,3,4),(-9,204,69,18,22),(-21,166,110,24,19),
-           (-28,118,109,15,18),(-38,94,100,8,6),(-50,82,87,.2,.2)])
-    sheet([(1,208,27,4,4),(11,198,78,20,21),(19,153,113,20,24),
-           (18,108,111,17,15),(26,85,99,9,6),(34,78,92,.1,.1)])
-    sheet([(-2,210,26,4,5),(-7,201,73,16,15),(-5,161,118,20,18),
-           (8,116,121,17,17),(10,91,108,11,10),(-3,67,97,.1,.1)])
-    sheet([(-12,183,96,.2,.2),(-19,143,119,6,8),(-14,98,112,4,6),(1,78,100,.1,.1)])
-    sheet([(-6,177,104,.1,.1),(-6,144,124,5,5),(6,121,127,5,4),(25,113,122,.2,.2)],height=.24)
-    strand([(1,209,22,2),(-10,229,21,5),(-8,254,19,5),(6,268,18,4),
-            (22,270,20,2.3),(31,263,27,.1)],HAIR,.45)
-    blossom((78,128,88),24,Matrix.Rotation(.65,3,'Y') @ Matrix.Rotation(-.18,3,'X'))
-    for i in range(3):
-        ball((86+i*2,106-5*i,74-4*i),(2.3,2.3,2.3),GOLD,n=10,rings=6)
+        strand([(142*s,449,23,26),(174*s,451,23,33),(206*s,452,26,24),
+                (232*s,455,29,4)],SKIN,.62,20)
+        strand([(151*s,455,41,10),(178*s,451,43,12),(203*s,451,43,6),
+                (218*s,452,41,.4)],EAR,.34)
+        # A single uninterrupted horn. The blue tip and curved bands use length UV.
+        strand([(124*s,241,10,36),(151*s,216,27,41),(148*s,184,31,32),
+                (143*s,151,33,24),(154*s,120,37,15),(176*s,104,42,2)],HORN,.91,32,7)
+    # The little curl is a continuous C that lifts away from the crown.
+    strand([(0,179,71,3),(-29,151,69,10),(-39,110,70,13),
+            (-25,75,72,14),(6,56,76,11),(34,59,78,7),(50,72,80,.8)],WHITE,.65,18)
 
 
-def long_hair():
-    # Flow around the shoulders in asymmetric waves. Keep the gap next to the neck.
-    global group
-    group = CASCADE
-    for i in range(-4,5):
-        x = i*23+42
-        z = -114 + abs(i)*8
-        dx = 23*sin(i*1.8)
-        sheet([(x*.47+19,600,8,8,10),(x,547,z+47,28,29),
-               (x*1.19,439,z,37,39),(x*1.42+dx-44,331,z-19,41,38),
-               (x*1.7-40,209,z+7,39,42),(x*1.65+dx-55,115,z-4,43,34),
-               (x*1.93-61,42,z-22,31,24),(x*2.17+dx-73,18,z+8,19,20),
-               (x*2.4+dx-60,24+14*cos(i),z+53,.4,.2)],guide=-Z,shade=LILAC if i%3==0 else HAIR)
+def fringe():
     for s in (-1,1):
-        def curl(rows,depth=.63,cols=10):
-            sheet([(x*s+o,y,z,l,r) for x,o,y,z,l,r in rows],height=depth,
-                  guide=V((s*.44,0,1)),cols=cols)
-        curl([(41,55,587,4,9,13),(85,52,531,-1,37,44),(91,36,433,-26,53,60),
-              (161,22,335,-36,64,61),(137,18,239,-42,58,56),(222,2,148,-34,56,52),
-              (207,0,67,-49,35,42),(257,0,27,-32,21,19),(301,0,53,11,.1,.2)])
-        curl([(63,50,558,-14,18,15),(87,40,455,-7,36,38),(145,20,369,-20,38,54),
-              (185,12,319,-10,32,31),(166,0,218,17,27,29),(207,0,158,5,25,21),
-              (247,0,109,24,13,10),(235,0,85,39,.2,.2)])
-        curl([(67,40,556,-6,5,6),(103,48,462,-7,12,15),(185,20,352,-18,13,15),
-              (210,3,300,-20,7,7),(196,0,244,19,.1,.1)],.32,6)
-        curl([(184,1,237,-7,8,13),(223,0,188,1,11,12),(257,0,159,-22,6,7),
-              (260,0,125,-24,4,4),(247,0,103,-21,.2,.1)],.35,6)
-        # Long locks in front drift in a narrower arc across the bodice.
-        curl([(61,55,548,51,5,6),(76,50,496,64,17,21),(80,45,430,89,19,24),
-              (66,32,374,137,24,21),(83,23,320,135,18,20),
-              (104,24,285+28*s,125,11,16),(92,25,261+26*s,140,6,5),(67,24,258+25*s,145,.1,.1)],.46)
-        curl([(71,47,485,69,.2,.2),(59,40,411,120,4,6),(50,37,366,154,4,5),
-              (64,25,322,157,3,4),(84,21,300,154,.2,.2)],.34,6)
-    group = BODY
+        # Turned-out tufts directly above the pointed ears.
+        lock([(122,229,-9,157,218,-36,4),(179,297,25,209,275,-16,22),
+              (177,360,73,260,340,-7,29),(191,407,77,262,391,12,21),
+              (231,449,59,252,421,43,14),(269,447,51,276,427,43,6),
+              (288,419,42,289,417,42,0)],s)
+        lock([(149,285,-17,159,280,-23,1),(211,334,28,238,325,14,9),
+              (239,383,47,257,373,34,7),(243,419,53,250,422,48,3),
+              (237,428,50,238,429,50,0)],s)
+        # The temple is broad at the root. Two pointed tips leave the cheek clear.
+        lock([(6,177,61,21,171,49,4),(55,219,139,104,202,96,21),
+              (106,305,164,173,264,107,32),(133,388,145,192,351,88,38),
+              (131,447,134,188,416,89,31),(114,468,125,165,456,111,16),
+              (98,480,113,132,479,119,9),(98,481,111,99,482,111,0)],s)
+        lock([(101,220,95,107,221,90,2),(155,284,125,174,276,105,8),
+              (171,359,116,199,361,94,14),(166,426,121,194,426,104,11),
+              (154,460,126,174,459,120,5),(152,475,120,153,475,120,0)],s)
+        lock([(0,178,89,14,174,74,5),(35,208,151,64,196,125,13),
+              (62,262,182,101,238,157,20),(65,317,194,130,301,158,26),
+              (88,374,180,138,370,141,17),(111,399,158,132,396,145,9),
+              (129,410,147,130,411,147,0)],s)
+    # Staggered, unequal bangs. The point on the right curls back above the eye.
+    lock([(-5,184,89,4,181,81,2),(-40,216,160,2,209,162,11),
+          (-66,277,188,0,266,195,18),(-69,335,190,-7,325,199,16),
+          (-61,385,186,-19,374,201,14),(-47,410,178,-26,402,194,6),
+          (-22,421,181,-21,420,181,0)])
+    lock([(-5,182,90,6,183,88,3),(-13,208,162,42,217,155,13),
+          (-5,272,210,51,276,193,19),(5,326,217,58,317,190,22),
+          (14,375,217,52,376,193,13),(21,409,201,35,402,191,7),
+          (34,420,183,35,421,183,0)])
+    lock([(-12,212,157,-7,206,152,0),(-38,263,194,1,251,202,16),
+          (-43,324,203,30,309,220,18),(-39,379,204,32,368,217,20),
+          (-26,405,202,17,398,211,12),(-10,418,195,5,410,205,6),
+          (0,422,193,1,422,193,0)])
+    lock([(-10,211,161,-9,210,161,0),(-28,249,197,-16,244,198,6),
+          (-24,284,219,-10,275,219,5),(-5,304,228,0,296,229,4),
+          (22,310,230,23,310,230,0)],cols=7)
 
 
-def blossom(centre, size, rot):
-    for i in range(10):
-        a = i*2*pi/5 + (.56 if i>=5 else 0)
-        m = rot @ Matrix.Rotation(a,3,'Z')
-        p = V(centre) + m @ V((0,.49,.08)) * size
-        if i >= 5:
-            p = V(centre) + m @ V((0,.28,.28)) * size
-        ball(p, V((.39,.55,.18))*size*(.68 if i>=5 else 1),
-             PETAL, m @ Matrix.Rotation(.36,3,'Y') @ Matrix.Rotation(.18,3,'X'), 14, 8)
-    ball(V(centre)+rot@Z*size*.4, (size*.17,)*3, GOLD, n=14, rings=8)
-
-
-
-def torso():
-    # (height, horizontal offset, depth offset, width, depth, pleat)
-    def fabric(profile,finish,n=72,folds=12):
-        rows = []
-        for y,x,z,w,d,f in spline(profile,3):
-            row=[]
-            for j in range(n):
-                a=2*pi*j/n
-                wave=f*(cos(folds*a)+.16*sin(2*folds*a))
-                p=V((x+(w+wave)*sin(a),y-9*sin(a),(d+wave)*cos(a)+z))
-                row.append((p,(sin(a),y)))
-            rows.append(row)
-        surface(rows,finish)
-    strand([(41,385,28,45),(45,418,29,34),(48,456,30,31),(53,498,39,38)],SKIN,.88,26)
-    fabric([(133,8,7,117,97,3),(196,15,10,89,73,3),(243,20,16,78,65,1),
-            (280,25,22,84,78,3),(325,32,31,103,94,4),(352,35,31,109,88,4),
-            (379,39,31,124,72,2),(392,42,26,121,55,2),(413,44,29,49,41,0)],WHITE)
-    fabric([(359,37,31,132,97,5),(371,38,33,137,88,6),
-            (395,42,32,113,66,5),(412,43,29,71,54,4),(424,44,29,42,39,2)],PETAL,100,20)
-    fabric([(355,37,31,132,98,5),(359,37,31,134,99,5),(363,37,31,132,97,5)],RIBBON,100,20)
-    fabric([(413,44,29,42,41,0),(418,44,29,44,43,0),(431,45,30,40,39,0)],SATIN)
-    fabric([(428,45,29,42,40,2),(441,46,30,41,39,3)],LACE,84,14)
-    fabric([(200,16,10,100,88,1),(230,19,15,87,73,1),(257,22,19,89,79,1)],SATIN)
-    for y,x,z,w,d in [(212,16,12,98,86),(253,22,19,90,81)]:
-        fabric([(y-2,x,z,w,d,1),(y,x,z,w+1,d+1,1),(y+2,x,z,w,d,1)],GOLD)
-    for i in range(5):
-        ball((24+2*i,270+i*16,[103,113,122,127,129][i]),(4,4,4),GOLD,n=10,rings=6)
+def waves():
+    # The crown opens into broad overlapping sheets at the back. Their crests
+    # stay offset, so a second S curve can be read between each pair of valleys.
     for s in (-1,1):
-        strand([(23+s*14,254,101,2),(22-s*13,235,95,1.6),(19+s*14,209,100,1.6)],RIBBON,n=8)
-        strand([(19+s*49,255,76,1.3),(22+s*53,277,92,1.4),(31+s*65,328,112,1.8),
-                (35+s*71,351,112,1.6)],SATIN,n=8)
-    ribbon((37,361,139),39)
-    ball((37,361,149),(10,12,5),GOLD)
-    ball((37,361,153),(7,9,5),FIN)
+        for i in range(3):
+            x=i*66
+            z=-228+i*27
+            lock([(x*.48,196,-102,x*.56+28,206,-114,-7),
+                  (x-37,304,-179,x+69,325,z+19,-25),
+                  (x-34,417,z,x+79,427,z+32,-41),
+                  (x-16,524+17*i,z+17,x+105,492+24*i,z+64,-51),
+                  (x-48,612+9*i,z+24,x+82,610,z+51,-45),
+                  (x-28,722-13*i,z+38,x+112,700-12*i,z+66,-43),
+                  (x-11,787,z+53,x+86,780,z+59,-32),
+                  (x+54,817-14*i,z+72,x+56,818-14*i,z+71,0)],s,UNDER)
+        # The cool, deeper layer is visible through the openings in the foreground.
+        lock([(52,349,-82,180,343,-111,12),(87,493,-72,217,467,-110,56),
+              (90,568,-71,246,562,-102,45),(120,672,-73,232,653,-78,42),
+              (154,749,-106,296,692,-92,54),(209,790,-87,316,762,-78,43),
+              (255,802,-43,289,812,-37,17),(241,824,-8,242,825,-9,0)],s,UNDER)
+        lock([(137,365,-75,182,373,-112,21),(174,442,-56,230,435,-75,22),
+              (191,498,-53,249,518,-98,18),(236,563,-41,277,550,-86,16),
+              (241,608,-43,266,616,-62,11),(216,610,-19,216,612,-20,0)],s,UNDER)
+        # Ear loop and the thread running over the outer wave.
+        lock([(184,390,-37,190,386,-46,2),(196,446,-11,224,439,-29,13),
+              (228,475,3,258,459,-15,11),(252,504,13,271,491,-4,10),
+              (249,532,12,263,528,-2,7),(235,536,5,236,538,5,0)],s)
+        lock([(178,405,-41,187,414,-54,7),(198,481,-3,226,469,-15,18),
+              (225,532,12,247,511,1,16),(276,559,27,294,536,8,15),
+              (300,592,24,324,584,4,12),(291,616,19,308,614,4,8),
+              (274,620,12,276,621,12,0)],s)
+        # A reverse wave crossing the ear loop before dipping behind the next curl.
+        lock([(201,412,-36,207,417,-39,0),(202,501,-8,224,493,-29,14),
+              (257,543,-14,282,537,-41,14),(279,573,-12,300,560,-29,14),
+              (267,598,-9,290,608,-14,13),(232,614,-5,264,636,-11,8),
+              (239,643,-4,241,645,-4,0)],s,UNDER)
+        # C-shaped loop. The inner edge curls inwards while the outside wraps around.
+        lock([(212,577,-37,236,575,-51,6),(235,643,0,281,615,-16,19),
+              (308,643,8,341,620,-16,15),(344,670,10,378,655,-11,19),
+              (330,695,6,363,698,-10,13),(298,701,4,323,712,-6,7),
+              (291,698,11,292,700,11,0)],s)
+        lock([(127,398,-30,152,402,-46,13),(148,477,-7,198,485,-38,29),
+              (140,533,4,202,566,-22,28),(172,602,2,245,629,-12,43),
+              (239,663,21,317,638,17,36),(280,703,37,320,693,27,21),
+              (274,720,28,301,721,26,10),(256,714,19,257,715,19,0)],s)
+        lock([(186,562,-42,191,561,-44,0),(208,675,14,269,654,-2,30),
+              (260,739,19,303,712,8,28),(313,784,11,333,746,21,16),
+              (350,773,9,355,744,22,9),(374,732,14,374,730,15,0)],s)
+        lock([(232,634,-15,234,633,-16,0),(238,715,40,278,695,5,32),
+              (283,777,49,316,747,22,26),(296,798,58,333,797,37,18),
+              (289,819,65,316,825,33,11),(276,832,52,277,832,52,0)],s)
+        lock([(251,571,8,255,572,9,2),(254,625,43,271,623,30,14),
+              (267,679,49,293,667,45,15),(292,707,54,304,699,41,8),
+              (296,717,51,297,718,51,0)],s)
+        lock([(187,634,-24,190,637,-24,2),(196,692,47,240,686,25,27),
+              (238,751,53,279,724,53,21),(256,787,59,279,786,51,14),
+              (246,808,62,255,816,52,7),(224,811,57,225,812,57,0)],s)
+        # Foreground curls turning away from the puff sleeves.
+        lock([(130,393,-6,169,397,-19,17),(146,478,37,194,477,23,26),
+              (153,552,42,221,530,21,35),(189,617,67,238,594,38,26),
+              (204,659,69,233,642,50,15),(189,675,68,214,683,52,11),
+              (168,679,61,168,681,61,0)],s)
+        lock([(157,482,6,162,482,4,1),(179,530,37,197,521,26,12),
+              (214,577,54,247,567,41,16),(240,612,63,262,608,41,9),
+              (230,647,57,231,648,57,0)],s)
+        lock([(195,434,-66,208,443,-72,8),(189,497,-56,214,521,-67,18),
+              (222,568,-29,257,553,-57,29),(251,604,-26,280,589,-48,21),
+              (236,656,-9,271,637,-31,18),(227,681,5,245,675,-13,13),
+              (251,707,13,252,707,13,0)],s,UNDER)
+        lock([(154,505,-82,194,522,-92,9),(173,601,-57,219,583,-86,23),
+              (213,680,-16,279,653,-61,41),(229,738,-2,276,729,-37,38),
+              (223,784,-8,257,791,-25,18),(251,807,7,272,806,4,14),
+              (268,820,14,269,819,14,0)],s,UNDER)
+        # The two short cheek locks bend inward then turn back at the collar.
+        lock([(125,405,74,153,413,52,9),(115,480,105,167,481,69,26),
+              (91,520,116,141,536,92,18),(69,551,124,99,558,112,14),
+              (76,587,137,91,574,127,8),(97,601,133,98,600,133,0)],s)
 
 
-def ribbon(centre,size,rot=Matrix.Identity(3)):
+def camellia():
+    # Overlapping white petals and the spiral heart on the right temple.
+    centre = V((166,316,168))
+    normal = Matrix.Rotation(.34,3,'Y') @ Matrix.Rotation(-.17,3,'X')
+    for j in range(10):
+        angle = (j%5)*2*pi/5 + (0 if j<5 else .63)
+        rot = normal @ Matrix.Rotation(angle,3,'Z')
+        r = 1 if j<5 else .59
+        pos = centre + rot @ V((0,-27*r,2 if j<5 else 16))
+        ball(pos,V((22,24,11))*r,PETAL,rot@Matrix.Rotation(.38,3,'Y'),18,12)
+    strand([(*(centre+normal@V((r*cos(a),r*sin(a),26))),2.1)
+            for r,a in [(1,0),(3,1.6),(5,3.1),(7,4.7),(10,6.2),(12,7.8)]],LILAC,n=8)
+
+
+def bow(centre, size, basis, waist=False):
     for s in (-1,1):
-        def part(path,shade,depth):
-            strand([(*(V(centre)+rot@V((s*x,y,z))*size),size*w) for x,y,z,w in path],shade,depth,12,3,guide=rot@Z)
-        part([(0,0,0,.11),(.46,.1,.05,.25),(.99,.17,-.05,.42),
-              (1.09,.17,.02,.32),(.88,.14,.19,.23),(.5,.08,.26,.14),(0,0,.06,.08)],RIBBON,.29)
-        part([(.13,0,0,.1),(.39,-.37,0,.18),(.56,-1.06,.04,.22),(.87,-1.6,.14,.2)],RIBBON,.18)
-        part([(.3,-.04,.04,.06),(.47,-.47,.06,.07),(.69,-1.1,.12,.052),(.99,-1.45,.17,.01)],GOLD,.28)
-    ball(centre,V((.26,.28,.23))*size,SATIN)
-
-
-def skirt():
-    # A long bell skirt gathered over the knees. The back fans out on the cushion.
-    # Each row controls front and back hem height separately.
-    def layer(knots,finish):
+        def pos(x,y,z):
+            return V(centre)+basis@V((x*s*size,y*size,z*size))
+        # Broad, slightly concave loops.
         rows=[]
-        for front,back,offset,z,w,d,fold in spline(knots,4):
+        for x,y,z,h,d in spline([(0,0,0,.07,.06),(.29,.02,.03,.20,.12),
+                                  (.83,.08,.03,.37,.16),(1,.09,.02,.3,.11),
+                                  (1.07,.1,0,.08,.03)],4):
+            row=[]
+            for i in range(18):
+                a=i*pi/9
+                row.append((pos(x,y+h*cos(a),z+d*sin(a)),(cos(a),x)))
+            rows.append(row)
+        surface(rows,BOW,flip=s<0)
+        if waist:
+            # Sit on the pleats all the way across the lap.
+            strand([(s*8,661,133,8),(s*15,681,171,11),(s*22,699,234,12),
+                    (s*31,719,299,14),(s*39,733,342,14),(s*42,739,350,14)],
+                   BOW,.24,guide=-Y)
+        else:
+            strand([(*pos(.08,.03,0),5),(*pos(.28,.55,.18),7),
+                    (*pos(.49,1,.31),8),(*pos(.61,1.42,.34),9)],
+                   BOW,.25,guide=basis@Z)
+    ball(centre,V((.21,.23,.19))*size,BOW,basis)
+
+
+def dress():
+    strand([(0,482,0,25),(0,534,0,26),(0,578,0,49)],SKIN,n=24)
+    profile([(527,0,13,20,0),(548,0,78,55,0),(575,0,99,64,0),(600,0,92,62,0)],SKIN)
+    profile([(574,0,66,58,0),(600,1,85,76,4),(629,2,87,79,4),
+             (654,2,78,71,1),(676,3,91,79,0)],WHITE,80,10)
+    profile([(568,0,70,55,0),(566,0,82,78,4),(574,0,88,84,4),
+             (604,0,100,94,7),(608,0,97,93,6),(607,0,83,73,0)],LACE,112,14)
+    profile([(653,2,88,78,0),(657,2,91,80,0),(670,3,94,83,0),
+             (676,3,91,82,0)],BOW)
+    bow((0,652,126),58,Matrix.Rotation(-.71,3,'X'),waist=True)
+
+
+def lap():
+    # Shape and height vary with angle to keep the seat flat and the front closed.
+    def layer(path,finish,caps):
+        rows=[]
+        for y,rear,z,w,d,f in spline(path,4):
             row=[]
             for i in range(144):
                 a=2*pi*i/144
-                u=cos(a)
-                phase=18*a+.011*front
-                f=fold*(.85*cos(phase)+.23*cos(2*phase+.44))
-                y=back+(front-back)*max(0,u)**2.6 + f*.36
-                p=V((offset+sin(a)*(w+f),y,z+u*(d+f)))
-                row.append((p,(min(i,144-i)/8,len(rows)*.25)))
+                wave=cos(18*a+.18)+.12*sin(36*a)
+                fold=f*wave
+                h=rear+(y-rear)*max(0,cos(a))**2.5 + .58*fold
+                x=(w+fold)*sin(a)
+                p=V((x,h,z+(d+fold)*cos(a)))
+                if finish==LACE:
+                    row.append((p,(sin(a)*5,(y-880)/60)))
+                else:
+                    row.append((p,(x,h)))
             rows.append(row)
-        surface(rows,finish,caps=finish==LILAC)
-        return rows
-    layer([(-88,8,-41,167,302,302,8),(-41,31,-41,165,288,309,11),
-           (34,71,-39,159,265,298,12),(110,104,-27,151,212,242,10)],LILAC)
-    layer([(-69,14,-44,171,320,318,14),(-53,21,-44,171,315,314,14),
-           (-5,48,-42,169,282,303,12),(21,58,-40,160,268,281,11)],FLOUNCE)
-    fabric=layer([(-5,42,-42,168,296,318,13),(28,56,-41,167,288,315,13),
-           (76,76,-36,166,276,284,12),(110,98,-35,163,244,274,10),
-           (138,120,-30,149,212,241,8),(159,141,-23,112,174,200,6),
-           (178,177,5,32,121,119,4),(200,200,14,9,89,74,3),(218,218,16,13,74,62,1)],DRESS)
+        surface(rows,finish,caps=caps)
+    layer([(748,742,107,142,172,3),(814,783,125,180,235,6),
+           (924,824,135,225,252,9),(986,845,133,238,254,9)],LILAC,True)
+    layer([(670,666,6,91,81,1),(720,705,85,135,170,4),
+           (748,733,115,173,225,5),(792,763,130,196,251,6),
+           (859,795,137,219,259,7),(888,806,136,222,261,8)],DRESS,False)
+    layer([(880,798,136,223,263,7),(897,807,136,232,270,10),
+           (932,830,132,256,285,13),(940,837,131,258,286,12)],LACE,False)
     for s in (-1,1):
-        a=2*pi*16*s/144
-        rot=Matrix.Rotation(a,3,'Y') @ Matrix.Rotation(-.32,3,'X')
-        ribbon(fabric[8][16*s][0]+rot@Z*4,24,rot)
+        rot=Matrix.Rotation(s*.78,3,'Y')@Matrix.Rotation(-.21,3,'X')
+        bow((186*s,829,333),37,rot)
 
 
-def blend_hand(start, first_face):
-    """Unify the finger webs and palm at modelling time, before baking visibility."""
-    mesh=bpy.data.meshes.new('Palm')
-    mesh.from_pydata(points[start:],[],[tuple(i-start for i in f) for f in faces[first_face:]])
-    mesh.update()
-    obj=bpy.data.objects.new('Palm',mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    bpy.context.view_layer.objects.active=obj
-    obj.select_set(True)
-    mesh.remesh_voxel_size=2.15
-    bpy.ops.object.voxel_remesh()
-    smooth=obj.modifiers.new('Knuckles','SMOOTH')
-    smooth.factor=.74
-    smooth.iterations=6
-    bpy.ops.object.modifier_apply(modifier=smooth.name)
-    reduce=obj.modifiers.new('Simplify','DECIMATE')
-    reduce.ratio=.48
-    bpy.ops.object.modifier_apply(modifier=reduce.name)
-    del points[start:],tags[start:],detail[start:],faces[first_face:]
-    for v in obj.data.vertices:
-        points.append(v.co.copy())
-        tags.append(SKIN+group)
-        detail.append((0,0))
-    faces.extend(tuple(start+i for i in f.vertices) for f in obj.data.polygons)
-    bpy.data.objects.remove(obj,do_unlink=True)
-
-
-def arms():
+def sleeves():
     global group
-    # Short puffed shoulder and gathered bishop sleeves.
     for s in (-1,1):
-        x=40+s*111
-        rot=Matrix.Rotation(s*.41,3,'Z')
-        ball((x,355-s*10,19),(56,64,60),WHITE,rot,40,16,8)
-        # Align the cuff to the upper arm as it leaves the shoulder.
-        axis=V((s*.36,-1,.42 if s<0 else .02)).normalized()
-        ring=Y.rotation_difference(axis).to_matrix()
-        centre=V((x+s*21,306-s*10,48 if s<0 else 16))
-        ball(centre,(56,13,57),SATIN,ring)
-        ball(centre+axis*11,(57,11,57),PETAL,ring,36,10,9)
-        blossom(centre+V((s*33,0,43)),13,Matrix.Rotation(s*.6,3,'Y'))
-    strand([(155,359,13,38),(192,279,13,46),(221,184,18,50),
-            (249,98,33,62),(269,42,82,39)],WHITE,.9,24,6,ridge=.063)
-    # The right palm rests on the cushion. Fingertips make a gentle arc.
-    ball((269,42,82),(43,17,43),RIBBON,Matrix.Rotation(-.72,3,'X'))
-    ball((274,31,91),(45,18,44),LACE,Matrix.Rotation(-.72,3,'X'),32,12,8)
-    start, first_face=len(points),len(faces)
-    ball((286,17,112),(35,15,45),SKIN,Matrix.Rotation(.31,3,'Y'))
-    for i,length in enumerate([50,57,53,40]):
-        x=272+i*14
-        strand([(x,17,120,8),(x+7,13,137,7),(x+i*4+10,10,125+length,6),
-                (x+i*4+10,8,130+length,.8)],SKIN,n=10,steps=3)
-    strand([(265,18,123,13),(246,11,148,10),(242,10,166,.3)],SKIN,n=10)
-    blend_hand(start,first_face)
-    strand([(-69,374,23,44),(-95,312,44,43),(-131,236,92,49),
-            (-143,211,117,48),(-144,195,121,22)],WHITE,.93,24,ridge=.05)
-    ball((-141,213,116),(50,53,50),WHITE)
-    group=WAVE
-    strand([(-138,204,108,47),(-158,248,145,54),(-173,289,180,58),
-            (-196,350,212,46),(-206,390,224,27)],WHITE,.96,28,5,ridge=.067)
-    for y,z,r,shade in [(368,218,46,SATIN),(378,221,42,GOLD),(383,224,42,RIBBON),(394,228,44,PETAL)]:
-        ball((-203,y,z),(r,11,r),shade,Matrix.Rotation(.34,3,'X') @ Matrix.Rotation(.25,3,'Z'),
-             32,9,8 if shade==PETAL else 0)
-    start, first_face=len(points),len(faces)
-    strand([(-206,386,223,21),(-211,406,231,19),(-215,440,234,30),
-            (-215,457,236,31),(-215,469,237,19)],SKIN,.49,20)
-    ball((-215,440,234),(33,35,16),SKIN)
-    # Fingers are slightly bent, splayed and unequal in length.
-    for i,(length,angle) in enumerate([(38,-11),(52,-6),(57,2),(51,10)]):
-        x=-237+i*14.8
-        strand([(x,445,237,9),(x,461,237,8.3),(x+angle*.55,460+length*.45,236,6.7),
-                (x+angle*.85,460+length*.72,239,6),(x+angle,459+length,244,5.4),
-                (x+angle,464+length,247,.45)],SKIN,n=12,steps=4)
-    strand([(-204,419,239,12),(-194,431,242,15),(-180,440,246,9),
-            (-169,452,247,6.4),(-167,457,248,.4)],SKIN,n=12)
-    blend_hand(start,first_face)
-    group=BODY
+        # Puff, scalloped shoulder trim and bell sleeve, with a narrow wrist band.
+        ball((s*107,612,27),(54,51,55),WHITE,Matrix.Rotation(-s*.38,3,'Z'),40,18,8)
+        axis=V((s*.41,.88,.35)).normalized()
+        rot=Y.rotation_difference(axis).to_matrix()
+        ball((s*127,646,45),(54,18,58),LACE,rot,40,12,10)
+        group=WAVE if s<0 else BODY
+        strand([(s*122,641,44,37),(s*141,678,75,46),(s*183,717,135,59),
+                (s*214,744,184,59),(s*214,773,214,38)],WHITE,.96,30,6,ridge=.044)
+        axis=V((s*.25,.72,.71)).normalized()
+        rot=Y.rotation_difference(axis).to_matrix()
+        strand([(s*213,754,202,46),(s*212,767,216,48),
+                (s*210,786,232,45),(s*210,789,235,27)],
+               CUFF,1,26)
+        # The four fingers fan slightly out from the padded palm.
+        ball((210*s,797,245),(34,31,19),SKIN,rot)
+        ball((182*s,805,256),(12,21,11),SKIN,Matrix.Rotation(s*.46,3,'Z'))
+        for j in range(4):
+            x=189+j*14
+            tip=835-2*(j-1)**2
+            strand([(s*x,803,252,9),(s*(x+j-1),818,256,8.6),
+                    (s*(x+3*j-4),tip-3,260,7),(s*(x+3*j-4),tip+1,259,3)],SKIN,.95,12,3)
+        group=BODY
 
 
-def feet():
+def shoes():
     global group
     group=FEET
-    # White stockings under the flounces, ankles loosely crossed.
     for s in (-1,1):
-        x=-39-59*s
-        z=350+63*s
-        strand([(-57+s*53,53,364+s*17,49),(-58+s*54,-49,355+s*29,47),
-                (-58+s*32,-127,355+s*51,44),(x,-235,z,29),(x,-292,z,25)],LACE,n=22)
-        base=V((x,-286,z))
-        for dy,r,shade in [(20,33,RIBBON),(14,34,GOLD),(5,40,PETAL)]:
-            ball(base+Y*dy,(r,9,r),shade,n=32,rings=8,flutes=8 if dy==5 else 0)
-        m=Matrix.Rotation(-.23+s*.1,3,'Y') @ Matrix.Rotation(.43+.09*s,3,'X')
-        def pos(dx,dy,dz):
-            return base+m@V((dx,dy,dz))
-        ball(pos(0,-34,34),(45,15,93),SATIN,m)
-        ball(pos(0,-26,34),(46,12,93),RIBBON,m)
-        ball(pos(0,-11,31),(45,27,89),WHITE,m)
-        ball(pos(0,2,3),(32,29,43),LACE,m)
-        for j in range(12):
-            a=2*pi*j/12
-            ball(pos(35*sin(a),7,76+33*cos(a)),(14,15,17),PETAL,m,12,8)
-        ball(pos(0,7,76),(41,19,43),WHITE,m)
-        blossom(pos(0,24,83),17,m @ Matrix.Rotation(-1.31,3,'X'))
+        # Legs start well inside the closed underskirt.
+        strand([(s*51,852,319,38),(s*52,933,320,37),(s*54,1034,311,33),
+                (s*55,1107,318,27)],SKIN,1,24)
+        centre=V((s*58,1132,341))
+        m=Matrix.Rotation(.28,3,'X')@Matrix.Rotation(s*.08,3,'Y')
+        def pos(x,y,z):
+            return centre+m@V((x,y,z))
+        ball(pos(0,24,0),(55,24,80),BOW,m,32)
+        ball(pos(0,13,0),(55,23,78),WHITE,m,32)
+        ball(pos(0,-4,5),(51,34,77),WHITE,m,28)
+        # One continuous tufted toe, with a lilac four-petal motif.
+        flower=m@Matrix.Rotation(.39,3,'X')
+        rows=[]
+        for i in range(16):
+            b=(i/15-.5)*(pi-.012)
+            row=[]
+            for j in range(72):
+                a=j*pi/36
+                r=cos(b)*(1+.054*cos(10*a)*cos(b))
+                v=V((57*r*cos(a),49*r*sin(a),35*sin(b)))
+                row.append((pos(0,-8,61)+flower@v,(v.x,v.y)))
+            rows.append(row)
+        surface(rows,WHITE)
+        for j in range(4):
+            a=j*pi/2
+            ball(pos(0,-8,61)+flower@V((10*cos(a),10*sin(a),34)),
+                 (7.5,7.5,4),LILAC,flower,12,8)
+        ball(pos(0,-8,61)+flower@Z*36,(5,5,4),WHITE,n=12,rings=8)
     group=BODY
 
 
-def tail():
-    path=[(32,44,-92,52),(170,52,-140,52),(308,41,-91,47),
-          (412,45,-21,43),(464,47,79,38),(438,53,143,29),
-          (397,115,176,23),(413,182,163,13),(465,202,131,.1)]
-    strand(path,TAIL,n=24,steps=8,guide=Y)
-    samples=list(spline(path,8))
-    for i in range(18,58,5):
+def dragon_tail():
+    path=[(42,797,-69,53),(203,794,-95,57),(333,797,-45,53),
+          (416,803,64,47),(426,807,174,41),(395,842,252,35),
+          (345,884,290,28),(313,919,295,18),(324,948,286,10),(349,941,276,.3)]
+    strand(path,TAIL,n=28,steps=7,guide=Y)
+    samples=list(spline(path,7))
+    for i in range(15,43,5):
         p=V(samples[i][:3])
         d=(V(samples[i+1][:3])-p).normalized()
         r=samples[i][3]
-        up=Y.lerp(X,max(0,(i-35)/23)).normalized()
+        up=(-Y).lerp(X,min(1,(i-15)/14))
         up=(up-d*up.dot(d)).normalized()
-        strand([(*(p+up*r*.62),r*.55),(*(p+up*r*1.06+d*r*.23),r*.48),
-                (*(p+up*r*1.47+d*r*.96),.25)],FIN,.36,12,4,guide=up.cross(d))
+        strand([(*(p+up*r*.66),r*.63),(*(p+up*r*1.11+d*r*.18),r*.44),
+                (*(p+up*r*1.41+d*r*.80),.23)],FIN,.39,14,5,guide=up.cross(d))
 
 
 def occlusion(mesh):
     """Cosine-weighted local visibility, smoothed along the topology before export."""
     bvh = BVHTree.FromPolygons(points, faces)
-    count = 42
+    count = 28
     rays = []
     for i in range(count):
         r = sqrt((i+.5)/count)
@@ -486,7 +484,10 @@ def occlusion(mesh):
 
 def export():
     mesh = bpy.data.meshes.new('GPT')
-    mesh.from_pydata([(-p.x*.001,p.z*.001,p.y*.001) for p in points], [], faces)
+    for p in points:
+        p.y=SEAT-p.y
+    faces[:]=[f[::-1] for f in faces]
+    mesh.from_pydata([(-p.x*UNIT,p.z*UNIT,p.y*UNIT) for p in points], [], faces)
     mesh.update()
     for poly in mesh.polygons:
         poly.use_smooth=True
@@ -508,14 +509,16 @@ def export():
                              bake_space_transform=True, axis_forward='-Z', axis_up='Y', path_mode='STRIP')
 
 
-long_hair()
-group = HEAD
-face()
-hair()
-group = BODY
-torso()
-skirt()
-arms()
-feet()
-tail()
+group=HEAD
+head()
+fringe()
+camellia()
+group=CASCADE
+waves()
+group=BODY
+dress()
+lap()
+sleeves()
+shoes()
+dragon_tail()
 export()

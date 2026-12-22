@@ -188,9 +188,11 @@ public static class SeasonStage
         try {
             renderer.sharedMaterial=sample;
             cam.targetTexture=rt;
-            V centre=new V(.031f,.112f,-.15f);
-            Shot("GPT",new V(-.29f,.65f,-1.84f),centre,43,1.5f);
-            Shot("GPTFace",new V(-.13f,.67f,-.88f),new V(.003f,.488f,-.065f),39,.2f);
+            V centre=new V(.032f,.168f,-.13f);
+            V face=new V(0,.40f,-.08f);
+            Shot("GPT",new V(-.16f,.58f,-1.84f),centre,39,1.5f);
+            Shot("GPTFace",new V(-.048f,.525f,-.95f),face,42,.2f);
+            Shot("GPTFront",new V(.03f,.345f,-3.72f),centre,18,0);
             Shot("GPTHigh",new V(-.76f,1.06f,-1.61f),centre,46,2.7f);
             Shot("GPTSide",new V(1.35f,.46f,-1.01f),centre,48,3.5f);
             Shot("GPTNear",new V(-1.11f,1.05f,-2.23f),centre,30,1.7f);
@@ -201,10 +203,10 @@ public static class SeasonStage
                     float t=frame/30f;
                     float walk=Mathf.SmoothStep(0,1,t/3.8f);
                     float close=Mathf.SmoothStep(0,1,(t-3.8f)/3.5f);
-                    V eye=V.Lerp(new V(-1.57f,1,-3.66f),new V(-.31f,.68f,-1.87f),walk);
-                    eye=V.Lerp(eye,new V(.08f,.62f,-.84f),close);
+                    V eye=V.Lerp(new V(-1.57f,1,-3.66f),new V(-.27f,.61f,-1.83f),walk);
+                    eye=V.Lerp(eye,new V(.08f,.56f,-.95f),close);
                     Shot("GPTMotion/"+frame.ToString("D4"),eye,
-                        V.Lerp(centre,new V(0,.48f,-.065f),close),42,t);
+                        V.Lerp(centre,face,close),42,t);
                 }
             }
             if(ShaderUtil.ShaderHasError(original.shader))throw new Exception("GPT shader error");

@@ -7,7 +7,7 @@
 
 出生点在大厅里，正对岁时仪。两侧拱廊下布置了六组长椅，后墙是玫瑰窗。朝庭院的三个拱口都敞开。可以绕过岁时仪沿石道走入花庭，也可以从岸边下到浅水里。远处的高架遗迹与山脊是背景。
 
-面朝庭院时，沿右侧拱廊往回走到玫瑰窗，就能在[角落的长椅](ArtSource/GPT/Seat.png)上找到桌宠小白龙 [GPT](ArtSource/GPT/GPT.png)。从过道走近，她会抬头看你，[笑着挥手](ArtSource/GPT/Portrait.png)。走远后她会把手放回膝前。[查看 8 秒实景预览](ArtSource/GPT/Greeting.mp4)
+面朝庭院时，沿右侧拱廊往回走到玫瑰窗，就能在[角落的长椅](ArtSource/GPT/Seat.png)上找到桌宠小白龙 [GPT](ArtSource/GPT/GPT.png)。从过道走近，她会抬头看你，[笑着挥手](ArtSource/GPT/Portrait.png)。走远后，她会把手放回裙子两侧，坐着晃脚。[查看 8 秒实景预览](ArtSource/GPT/Greeting.mp4)
 
 [石厅内景](ArtSource/Courtyard/Hall.png) · [庭院回望](ArtSource/Courtyard/Facade.png) · [出生点](ArtSource/Courtyard/Arrival.png) · [星夜](ArtSource/Courtyard/Starlight.png) · [石道](ArtSource/Courtyard/AutumnWalk.png) · [脚步水纹示意](ArtSource/Courtyard/Ripples.png)
 
@@ -46,7 +46,11 @@
 
 [庭院镜](Assets/Season/Garden/GalleryMirror.mat)采用 SDK 的 VRCMirror 示例和[自定义着色器](Assets/Season/Garden/GalleryMirror.shader)，镜面宽 7.6 米、高 4.7 米，无碰撞。只选择 Player 和 MirrorReflection 图层，背景清为透明黑色。材质的 Avatar opacity 控制倒影不透明度，默认 0.84。台镜使用[本地 Udon 开关](Assets/Season/Udon/GalleryMirrorSwitch.cs)，没有网络同步。
 
-小白龙的[坐姿网格](Assets/Season/Models/GPT.fbx)由 [Blender 脚本](ArtSource/GPT/build.py)生成，发型分层参考 [Tressform](https://github.com/Lynays/tressform) 的薄面建模思路。重建时在项目根目录执行 `blender --background --factory-startup --python-exit-code 1 --python ArtSource/GPT/build.py`，已用 Blender 3.1 验证。保留 FBX 的两个 UV 通道。UV0 记录材质、动作分组和环境遮蔽，UV1 记录面部和服装的局部坐标。[GPT.shader](Assets/Season/Models/GPT.shader) 按时间控制眨眼、呼吸与尾巴摆动，用当前视角控制视线与挥手。距头部约 3.55 米开始抬手，约 1.85 米内完整挥手。每个人在本地看到自己的招呼，拍照时以相机位置为准。移动角色时需同步调整 Courtyard.shader 中的坐垫接触阴影。
+小白龙按桌宠立绘的比例建模，可通过[正面坐姿预览](ArtSource/GPT/Front.png)检查脸和发束的位置。建模时用画面中线作为横坐标零点，纵坐标从上往下增加，坐垫在第 850 像素，每像素对应 0.83 毫米。发型参考 [Tressform 的层次波浪长发案例](https://github.com/Lynays/tressform#4-层次波浪长发)，分别塑造刘海、脸侧短卷和垂到坐垫的多层后发。每束头发有独立的两条边线和弧度，卷发之间保留空隙。
+
+在项目根目录执行 `blender --background --factory-startup --python-exit-code 1 --python ArtSource/GPT/build.py`，即可用 [Blender 脚本](ArtSource/GPT/build.py) 重建[坐姿网格](Assets/Season/Models/GPT.fbx)。已用 Blender 3.1 验证，无需安装额外插件或提供原图。保留 FBX 的两个 UV 通道。UV0 记录材质、动作分组和环境遮蔽，UV1 记录五官、发束边缘和服装的局部坐标。
+
+[GPT.shader](Assets/Season/Models/GPT.shader) 绘制星形眼睛、发束描边和衣裙细节，按时间控制眨眼、呼吸、晃脚与尾巴摆动。玩家从正面走近，距头部约 3.55 米时她开始抬手，约 1.85 米内完整挥手。每个人在本地看到自己的招呼，拍照时以相机位置为准。移动角色时需同步调整 Courtyard.shader 中的坐垫接触阴影。
 
 台镜的 [Arachne 原生工程](ArtSource/Mirror/LookingGlass.arcd) 可直接编辑。保存后从项目根目录运行 `blender --background --factory-startup --python ArtSource/Mirror/build.py` 生成 FBX。导出阶段用 UV0 编码六种表面，材质名称应与脚本调色板对应。仅在需要按参数重新设计并覆盖原工程时，运行 `python ArtSource/Mirror/build.py --design E:/Code/Arachne/bin/arachne.exe`。
 
@@ -59,7 +63,7 @@
 | CourtyardLighting.Bake | 按当前布局重新烘焙太阳阴影并生成预览 | 是 |
 | GalleryMirrorSetup.BakeHallReflection | 台镜使用静态大厅倒影。移动台镜或改动大厅后，用此方法重新烘焙倒影并生成预览 | 是 |
 | SeasonStage.Preview | 检查出生点、石道通行、交互射线、赐福位置和资源引用，将预览输出到 Logs | 是 |
-| SeasonStage.Companion | 检查 GPT 的座位、网格通道与着色器，输出远近、侧面和闭眼等六个视图 | 是 |
+| SeasonStage.Companion | 检查 GPT 的座位、网格通道与着色器，输出正面、近景、侧面和闭眼等七个视图 | 是 |
 | SeasonStage.CompanionMotion | 在上述检查后，按每秒 30 帧输出走近长椅的动画到 Logs/GPTMotion | 是 |
 | SeasonStage.GraceMotion | 从三个角度逐帧渲染赐福动画，在 Logs/GraceMotion 输出 360 帧 PNG，按 30 帧每秒播放 | 是 |
 | SeasonPlayTest.Run | ClientSim 检查两条飘带的远近可见性、台镜开关、玩家图层反射、院景透明度、音乐、落地、脚步水纹与重生。测试中临时将每季缩短为 5 秒，核对手动选季、自动换季、齿轮、暂停续走和旋钮提示。恢复每季 180 秒后，模拟接收暂停状态并核对 24 个节气及相邻节气间的中点 | 否 |
